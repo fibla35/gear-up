@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 09:40</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:00</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -2096,6 +2096,8 @@ function drawFx(){
 
 // ---------- vehículo con arte ----------
 const TINT = {};
+// zonas que no se pintan (piloto dibujado dentro del coche, amortiguadores y gancho rojos)
+const NO_TINT = { jeep:[[0.365, 0, 0.6, 0.495], [0.18, 0.55, 0.28, 0.9], [0.73, 0.55, 0.83, 0.9], [0.93, 0.68, 1, 1]] };
 function tinted(def, cfg){
   const key = def.id + cfg.color + cfg.pattern, base = img(def.spr.img);
   if (!base) return null;
@@ -2107,9 +2109,10 @@ function tinted(def, cfg){
   const fin = cfg.color && cfg.color.startsWith('f:') ? cfg.color : null;
   const n = fin ? 0xe53935 : parseInt(cfg.color.slice(1), 16), cr = n >> 16, cg = (n >> 8) & 255, cb = n & 255;
   const pc = document.createElement('canvas'); pc.width = w; pc.height = h; const xp = pc.getContext('2d'); const pd = xp.createImageData(w, h);
-  const p = d.data, q = pd.data;
+  const p = d.data, q = pd.data, NT = NO_TINT[def.id];
   for (let i = 0; i < p.length; i += 4) {
     const r = p[i], g = p[i + 1], b = p[i + 2];
+    if (NT) { const px = (i >> 2) % w / w, py = ((i >> 2) / w | 0) / h; if (NT.some(z => px >= z[0] && px <= z[2] && py >= z[1] && py <= z[3])) continue; }
     if (p[i + 3] > 20 && r > 70 && r > g * 1.55 && r > b * 1.45) {
       const l = r / 225, hi = Math.max(0, (Math.min(g, b) / r) - 0.2) * 1.6; // brillo
       if (fin) { const px = (i >> 2) % w, py = ((i >> 2) / w) | 0, c = finColor(fin, px, py, w, h, l, hi); q[i] = c[0]; q[i + 1] = c[1]; q[i + 2] = c[2]; q[i + 3] = p[i + 3]; }
