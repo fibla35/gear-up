@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:00</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:20</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -1251,6 +1251,55 @@ function audioInit(){
 const ENG = {   // base (Hz), subida por velocidad, filtro, volumen, zumbido
   std:{ b:55, m:2.4, f:900, v:0.07, z:0.2 }, v8:{ b:40, m:2.0, f:750, v:0.085, z:0.12 }, diesel:{ b:36, m:1.6, f:650, v:0.08, z:0.1 },
   rot:{ b:80, m:3.6, f:1300, v:0.06, z:0.3 }, trial:{ b:42, m:2, f:620, v:0.075, z:0.12, pop:0.55 }, elec:{ b:150, m:4.5, f:1400, v:0.016, z:0 }, moto:{ b:90, m:4.6, f:1600, v:0.065, z:0.45 }, moto4t:{ b:58, m:3.2, f:1150, v:0.075, z:0.18, pop:0.22 } };
+// ---------- motores grabados: 3 bucles (ralentí / medio / alto) mezclados según las revoluciones ----------
+const ESMP = { motocross:[1700, 7500, 12000], enduro:[1400, 5500, 9500], dakar:[1300, 5000, 8500], trial:[1200, 3200, 5500], '4x4':[750, 2800, 5200],
+  rally:[1100, 5200, 8000], camion:[600, 1500, 2200], coche:[800, 3200, 6200], suv:[700, 2600, 5800] };
+const ES_VEH = {   // vehículo → [sonido, tono]
+  moto:['motocross', 1], enduro:['enduro', 1], trail:['enduro', 0.95], naked:['enduro', 1.12], deportiva:['enduro', 1.22], chopper:['enduro', 0.78], custom:['enduro', 0.8],
+  motonieve:['enduro', 1.05], motodakar:['dakar', 1], trial:['trial', 1], trialc:['trial', 0.95],
+  jeep:['4x4', 1], pickup:['4x4', 0.97], corto4x4:['4x4', 1.05], patrol:['4x4', 0.95], camioneta:['4x4', 0.98], hotrod:['4x4', 1.05], mustang:['4x4', 1.02], monster:['4x4', 0.85], militar:['4x4', 0.9],
+  rally:['rally', 1], gt:['rally', 1.08], buggy:['rally', 1.1], dakar:['rally', 0.95], trophy:['rally', 0.92], dragster:['rally', 0.88],
+  camion:['camion', 1], dakartruck:['camion', 1.05], bomberos:['camion', 1], autobus:['camion', 0.95], tractor:['camion', 0.9],
+  compacto:['coche', 1], limusina:['coche', 0.9], perritos:['coche', 1.05], helados:['coche', 1.08], hippie:['coche', 0.9], banera:['coche', 1.15], cama:['coche', 1.1],
+  ataud:['coche', 0.95], cortacesped:['coche', 1.4], suv:['suv', 1] };
+const ES_MOTOR = { diesel:['camion', 1.1], v8:['4x4', 1], rotativo:['rally', 1.15], boxer:['coche', 1.05], '2t':['motocross', 1], '4t':['enduro', 1] };
+const ES_HAVE = new Set(['motocross', 'enduro', 'dakar', 'rally', 'camion', 'coche', 'suv']);   // grabaciones incluidas en el juego
+const ESBUF = {};
+function esLoad(set){
+  if (ESBUF[set] || !AC) return; if (!ES_HAVE.has(set)) { ESBUF[set] = 'fail'; return; } ESBUF[set] = 'loading';
+  Promise.all(['ralenti', 'medio', 'alto'].map(l => fetch('audio/eng/' + set + '_' + l + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b))))
+    .then(a => { ESBUF[set] = a; }).catch(() => { ESBUF[set] = 'fail'; });
+}
+function esPick(c, snd){   // [sonido, tono] o null (eléctricos, vapor y los que aún no tienen grabación: motor sintetizado)
+  if (!c || snd === 'elec') return null;
+  const m = c.cfg && c.cfg.motor, pick = (m && ES_MOTOR[m]) || ES_VEH[c.def.id];
+  if (!pick) return null;
+  let [set, pm] = pick;
+  esLoad(set);
+  if (set === '4x4' && ESBUF['4x4'] === 'fail') { set = 'suv'; pm *= 0.82; }   // mientras no haya grabación del V8
+  if (set === 'trial' && ESBUF.trial === 'fail') return null;
+  esLoad(set); return Array.isArray(ESBUF[set]) ? [set, pm] : null;
+}
+let ES = null;
+function esStart(set){
+  if (ES && ES.set === set) return ES;
+  if (ES) { const o = ES; o.out.gain.setTargetAtTime(0, AC.currentTime, 0.04); setTimeout(() => o.src.forEach(x => { try { x.stop(); } catch (e) {} }), 400); }
+  const out = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5; out.gain.value = 0; out.connect(lp); lp.connect(fxOut); const src = [], g = [];   // sin agudos estridentes
+  for (const b of ESBUF[set]) { const x = AC.createBufferSource(); x.buffer = b; x.loop = true; const gg = AC.createGain(); gg.gain.value = 0; x.connect(gg); gg.connect(out); x.start(0, Math.random() * 2.5); src.push(x); g.push(gg); }
+  return (ES = { set, src, g, out });
+}
+function esUpdate(pick, on, thr, rpmF, shifting, c){
+  const [set, pm] = pick, R = ESMP[set], e = esStart(set), t = AC.currentTime;
+  const rpm = R[0] + (R[2] * 1.08 - R[0]) * Math.max(0, Math.min(1, rpmF)), L = Math.log(rpm), P = R.map(Math.log);
+  let w = [0, 0, 0];
+  if (L <= P[1]) { const k = Math.max(0, Math.min(1, (L - P[0]) / (P[1] - P[0]))); w = [Math.cos(k * Math.PI / 2), Math.sin(k * Math.PI / 2), 0]; }
+  else { const k = Math.max(0, Math.min(1, (L - P[1]) / (P[2] - P[1]))); w = [0, Math.cos(k * Math.PI / 2), Math.sin(k * Math.PI / 2) * 0.85]; }   // a fondo, algo más suave
+  for (let i = 0; i < 3; i++) {
+    e.g[i].gain.setTargetAtTime(w[i], t, 0.05);
+    e.src[i].playbackRate.setTargetAtTime(Math.max(0.7, Math.min(1.35, rpm / R[i])) * pm, t, 0.05);
+  }
+  e.out.gain.setTargetAtTime(on && save.sound && !(c && c.def.pedal) ? 0.17 * (0.62 + thr * 0.38) * (shifting ? 0.55 : 1) * (c ? c.exVol || 1 : 1) : 0, t, shifting ? 0.03 : 0.08);
+}
 function engineSound(on, rpm, thr, c){
   if (!eng) return;
   if (AC.state === 'suspended' && on) AC.resume().catch(() => {});
@@ -1294,6 +1343,9 @@ function engineSound(on, rpm, thr, c){
   eng.o.frequency.setTargetAtTime(fr, t, 0.04); eng.o2.frequency.setTargetAtTime(fr * 0.5, t, 0.04); eng.o3.frequency.setTargetAtTime(fr * 2.01, t, 0.04);
   eng.g3.gain.setTargetAtTime(E.z * 0.55, t, 0.1); eng.g2.gain.setTargetAtTime(snd === 'elec' ? 0 : 1.5, t, 0.05);   // más subgrave (ronquido)
   eng.f.frequency.setTargetAtTime(E.f * (0.6 + thr * 0.15 + rf * 0.3), t, 0.06);
+  const pick = esPick(c, snd);
+  if (pick) esUpdate(pick, on, thr, c.rpmF, shifting, c); else if (ES) ES.out.gain.setTargetAtTime(0, t, 0.05);
+  if (pick) eng.g.gain.setTargetAtTime(0, t, 0.05); else
   eng.g.gain.setTargetAtTime(on && save.sound && !(c && c.def.pedal) ? E.v * (0.6 + thr * 0.25) * (shifting ? 0.3 : 1) * (c ? c.exVol || 1 : 1) : 0, t, shifting ? 0.02 : 0.07);
   const tw = c && (c.turbo === 'turbo' || c.nitroOn) && on && save.sound;
   eng.wh.frequency.setTargetAtTime(700 + rpm * 14, t, 0.1);
