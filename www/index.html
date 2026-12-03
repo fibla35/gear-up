@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:20</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:35</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -1263,7 +1263,7 @@ const ES_VEH = {   // vehículo → [sonido, tono]
   compacto:['coche', 1], limusina:['coche', 0.9], perritos:['coche', 1.05], helados:['coche', 1.08], hippie:['coche', 0.9], banera:['coche', 1.15], cama:['coche', 1.1],
   ataud:['coche', 0.95], cortacesped:['coche', 1.4], suv:['suv', 1] };
 const ES_MOTOR = { diesel:['camion', 1.1], v8:['4x4', 1], rotativo:['rally', 1.15], boxer:['coche', 1.05], '2t':['motocross', 1], '4t':['enduro', 1] };
-const ES_HAVE = new Set(['motocross', 'enduro', 'dakar', 'rally', 'camion', 'coche', 'suv']);   // grabaciones incluidas en el juego
+const ES_HAVE = new Set(['motocross', 'enduro', 'dakar', 'trial', '4x4', 'rally', 'camion', 'coche', 'suv']);   // grabaciones incluidas en el juego
 const ESBUF = {};
 function esLoad(set){
   if (ESBUF[set] || !AC) return; if (!ES_HAVE.has(set)) { ESBUF[set] = 'fail'; return; } ESBUF[set] = 'loading';
@@ -1298,7 +1298,7 @@ function esUpdate(pick, on, thr, rpmF, shifting, c){
     e.g[i].gain.setTargetAtTime(w[i], t, 0.05);
     e.src[i].playbackRate.setTargetAtTime(Math.max(0.7, Math.min(1.35, rpm / R[i])) * pm, t, 0.05);
   }
-  e.out.gain.setTargetAtTime(on && save.sound && !(c && c.def.pedal) ? 0.17 * (0.62 + thr * 0.38) * (shifting ? 0.55 : 1) * (c ? c.exVol || 1 : 1) : 0, t, shifting ? 0.03 : 0.08);
+  e.out.gain.setTargetAtTime(on && save.sound && !(c && c.def.pedal) ? 0.17 * (set === 'trial' ? 0.75 : 1) * (0.62 + thr * 0.38) * (shifting ? 0.55 : 1) * (c ? c.exVol || 1 : 1) : 0, t, shifting ? 0.03 : 0.08);
 }
 function engineSound(on, rpm, thr, c){
   if (!eng) return;
