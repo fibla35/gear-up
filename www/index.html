@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 10:50</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 03-12 11:00</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -1269,8 +1269,15 @@ const ES_HAVE = new Set(['motocross', 'enduro', 'dakar', 'trial', '4x4', 'rally'
 const ESBUF = {};
 function esLoad(set){
   if (ESBUF[set] || !AC) return; if (!ES_HAVE.has(set)) { ESBUF[set] = 'fail'; return; } ESBUF[set] = 'loading';
-  Promise.all(['ralenti', 'medio', 'alto'].map(l => fetch('audio/eng/' + set + '_' + l + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b))))
-    .then(a => { ESBUF[set] = a; }).catch(() => { ESBUF[set] = 'fail'; });
+  const L = ['ralenti', 'medio', 'alto'], url = l => 'audio/eng/' + set + '_' + l + '.ogg';
+  Promise.all(L.map(l => fetch(url(l)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b))))
+    .then(a => { ESBUF[set] = a; })
+    .catch(() => {   // la vista previa web puede bloquear fetch(): entonces se cargan como <audio> (siempre funciona)
+      try {
+        const els = L.map(l => { const a = new Audio(url(l)); a.loop = true; a.preload = 'auto'; a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; return a; });
+        ESBUF[set] = { els };
+      } catch (e) { ESBUF[set] = 'fail'; }
+    });
 }
 function esPick(c, snd){   // [sonido, tono] o null (eléctricos, vapor y los que aún no tienen grabación: motor sintetizado)
   if (!c || snd === 'elec') return null;
@@ -1280,14 +1287,20 @@ function esPick(c, snd){   // [sonido, tono] o null (eléctricos, vapor y los qu
   esLoad(set);
   if (set === '4x4' && ESBUF['4x4'] === 'fail') { set = 'suv'; pm *= 0.82; }   // mientras no haya grabación del V8
   if (set === 'trial' && ESBUF.trial === 'fail') return null;
-  esLoad(set); return Array.isArray(ESBUF[set]) ? [set, pm] : null;
+  esLoad(set); const B = ESBUF[set]; return Array.isArray(B) || (B && B.els) ? [set, pm] : null;
 }
 let ES = null;
 function esStart(set){
   if (ES && ES.set === set) return ES;
-  if (ES) { const o = ES; o.out.gain.setTargetAtTime(0, AC.currentTime, 0.04); setTimeout(() => o.src.forEach(x => { try { x.stop(); } catch (e) {} }), 400); }
+  if (ES) { const o = ES; o.out.gain.setTargetAtTime(0, AC.currentTime, 0.04); setTimeout(() => o.src.forEach(x => { try { x.stop ? x.stop() : x.el.pause(); } catch (e) {} }), 400); }
   const out = AC.createGain(), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5; out.gain.value = 0; out.connect(lp); lp.connect(fxOut); const src = [], g = [];   // sin agudos estridentes
-  for (const b of ESBUF[set]) { const x = AC.createBufferSource(); x.buffer = b; x.loop = true; const gg = AC.createGain(); gg.gain.value = 0; x.connect(gg); gg.connect(out); x.start(0, Math.random() * 2.5); src.push(x); g.push(gg); }
+  const B = ESBUF[set];
+  if (Array.isArray(B)) for (const b of B) { const x = AC.createBufferSource(); x.buffer = b; x.loop = true; const gg = AC.createGain(); gg.gain.value = 0; x.connect(gg); gg.connect(out); x.start(0, Math.random() * 2.5); src.push(x); g.push(gg); }
+  else for (const el of B.els) {   // con <audio>: el tono se cambia con playbackRate del elemento
+    if (!el._node) el._node = AC.createMediaElementSource(el);
+    const gg = AC.createGain(); gg.gain.value = 0; el._node.disconnect(); el._node.connect(gg); gg.connect(out); el.currentTime = Math.random() * 2.5; el.play().catch(() => {});
+    src.push({ el, playbackRate:{ setTargetAtTime:v => { el.playbackRate = Math.max(0.5, Math.min(2, v)); } } }); g.push(gg);
+  }
   return (ES = { set, src, g, out });
 }
 function esUpdate(pick, on, thr, rpmF, shifting, c){
