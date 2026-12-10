@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 04-12 07:30</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 10-12 09:30</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -747,6 +747,7 @@ function itemAllowed(it, def){
   if (def.cat === 'moto' && it.price > 0 && MOTO_NO.includes(it.id)) return false;
   if (def.id.startsWith('trial') && it.price > 0 && TRIAL_NO.includes(it.id)) return false;
   if (def.id === 'trial2' && ['2t', '4t', 'electrico'].includes(it.id)) return false;   // ya es eléctrica
+  if (def.id === 'dragster' && it.id === 'fwd') return false;   // la rueda delantera es de bici: tracción delantera no tiene sentido
   if (def.cat === 'moto' && (it.id === '4x4' || it.id === 'fwd' || it.id === 'aleron')) return def.trac === it.id;
   if ((def.tracks || def.hideWheels || def.oneWheel) && ['tacos','slick','clavos','palas','gigantes','grandes','pequenas','at','ligeras','beadlock','acero','rwd','fwd'].includes(it.id)) return false;
   return true;
@@ -981,6 +982,7 @@ function makeCar(def, up, cfg, terr, x0){
       x:0, y:0, vx:0, vy:0, ws:0, spin:0, contact:false, comp:0, slip:0, surf:0 });
   });
   c.Tref = Ttot;
+  c.wlim = def.cat === 'moto' && !/^trial/.test(def.id);
   c.pitch = (def.pitch || 20) * (driveIdx.includes(0) ? 1 : 0.4) * Math.sqrt(E.tm) / (1 + E.stab * 0.6) * E.pm;
   let low = 1e9; for (const w of c.wheels) low = Math.min(low, w.ay - w.rest - w.r);
   for (const p of c.pts) low = Math.min(low, p[1]);
@@ -1034,6 +1036,9 @@ function subStep(c, T, inp, dt){
         if (c.tc && wh.contact && wh.slip > 0.8) tt *= Math.max(0.04, 1 / (1 + (wh.slip - 0.8) * 2.5));
         if (c.man) { tt *= c.man.tq; wt = -tt * Math.max(0, 1 + wh.ws / (mw * c.man.cap)); }   // cambio manual
         else wt = -tt * Math.max(0, 1 + wh.ws / mw);
+        if (c.wlim && wh.contact && !c.wheels[c.wheels.length - 1].contact) {   // motos de calle: con la rueda delantera muy arriba, el motor tira menos (no da la vuelta sola al acelerar a fondo)
+          const pr = c.a - Math.atan2(T.H(c.x + 1) - T.H(c.x - 1), 2) + Math.max(0, c.w) * 0.3; if (pr > 0.85) wt *= Math.max(0.15, 1 - (pr - 0.85) * 3);   // mira hacia dónde va el giro, no solo el ángulo
+        }
       } else if (inp < 0) wt = wh.ws < -0.5 ? wh.T * 1.4 * c.brakeM : wh.T * 0.8 * Math.max(0, 1 - wh.ws / (c.maxW * 0.45));
     } else if (inp < 0 && wh.ws < -0.5) wt = c.Tref * 0.35 * c.brakeM;
     wh.tq = wt; tq -= wt;
@@ -1561,7 +1566,7 @@ function comboTick(dt){
   const cb = run.cb;
   if (cb) {
     if (car.crashed) comboEnd(true);
-    else if (car.grounded && run.wh === 0) { cb.t -= dt; if (cb.t <= 0) comboEnd(false); }
+    else if (car.grounded) { cb.t -= dt; if (cb.t <= 0) comboEnd(false); }
   }
   const c = run.cb, on = !!(c && c.n >= 2);
   setC('comboHud', 'hidden', !on);
@@ -1648,7 +1653,7 @@ function update(dt){
       const d = run.wh; run.wh = 0; run.whLost = 0;
       if (d >= 4 && !car.crashed) {
         const b = Math.round(d * 3 * mapMul() * (P.whM || 1));
-        run.bonus += b; comboAdd('caballito', b); run.whBest = Math.max(run.whBest, d);
+        run.bonus += b; if (d >= 8) comboAdd('caballito', b); run.whBest = Math.max(run.whBest, d);
         const R = map.test ? save.recWT : save.recW, prev = R[def.id] || 0;
         const rec = d > prev; if (rec) R[def.id] = Math.round(d * 10) / 10;
         popup(rec ? 'record' : 'caballito', d.toFixed(1) + ' m' + (b ? '  +' + b : ''), '#69f0ae');
