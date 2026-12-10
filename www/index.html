@@ -424,7 +424,7 @@ body.pedS #gearBox{right:calc(min(18vw,94px) + 20px)}body.pedXS #gearBox{right:c
 </div>
 
 <div id="loader"><div class="ldBrand">nekgen</div><img class="ldLogo" src="img/ui/logo.webp" alt=""><div class="ldBar"><div id="ldFill"></div></div><div id="ldPct">0 %</div><div id="ldTip"></div></div>
-<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 10-12 09:30</div></div>
+<div id="title" class="hidden"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing"><button id="titlePlay"><span class="tpFlag"></span><span class="tpTxt">¡A RODAR!</span><span class="tpArr">▶▶</span><span class="tpShine"></span></button><div class="tsub">Taller · 44 vehículos · 22 mapas · modo Trial · versión 10-12 10:15</div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -445,26 +445,26 @@ function M(o){ return Object.assign({ g:14, mu:1, amp0:1.5, ampGrow:260, ampMax:
 const MAPS = [
   M({ id:'pruebas', test:true, name:'Pista de pruebas', price:0, amp0:0, ampGrow:1e9, ampMax:0, seed:5, spacing:40, art:'toscana', feats:[['ramp',3,0],['mound',2,0]], music:'chiptune', desc:'Llano con saltos. Gasolina infinita. Récords aparte.' }),
   M({ id:'toscana', name:'Toscana', region:'Europa', price:0, seed:11, amp0:1.2, ampGrow:300, ampMax:8, wl:42, feats:[['logs',3,0],['ramp',2,0],['bridge',2,0],['mud',2,1],['mound',2,1],['gap',1,2],['brokenbridge',1,3]], music:'dnb_liquid', desc:'Colinas doradas y viñedos. Para aprender.', rec:['jeep','tractor'] }),
-  M({ id:'escocia', name:'Highlands de Escocia', region:'Europa', price:2500, seed:17, amp0:1.5, wl:34, rough:1.2, feats:[['mud',3,0],['rock',2,0],['bridge',2,0],['logs',2,0],['steps',1,1],['brokenbridge',1,2]], fx:'rain', music:'dnb_liquid', desc:'Turba, lluvia que quita agarre y puentes de piedra.', rec:['tractor','jeep'] }),
-  M({ id:'alpes', name:'Alpes suizos', region:'Europa', price:5000, seed:23, amp0:1.8, ampMax:11, wl:36, feats:[['snow',3,0],['rock',2,0],['steps',2,0],['ramp',1,0],['ice',2,1],['gap',1,2]], music:'synthwave', desc:'Prados, nieve y rampas alpinas.', rec:['motonieve','dakar'] }),
-  M({ id:'noruega', name:'Fiordos de Noruega', region:'Europa', price:8000, seed:29, amp0:1.6, wl:40, feats:[['gap',3,0],['ramp',2,0],['rock',2,0],['bridge',2,0],['ice',1,1]], music:'dnb_adrenalina', desc:'Saltos sobre los fiordos. No te quedes corto.', rec:['buggy','rally'] }),
-  M({ id:'montserrat', name:'Montserrat', region:'Europa', price:11000, seed:31, amp0:2.0, ampMax:12, wl:30, rough:1.4, feats:[['rock',4,0],['steps',3,0],['mound',2,0],['ramp',1,1]], music:'synthwave', desc:'Roca, escalones y subidas muy empinadas.', rec:['trial','tanque'] }),
-  M({ id:'fuji', name:'Monte Fuji', region:'Asia', price:15000, seed:37, amp0:1.6, wl:38, feats:[['steps',3,0],['mud',2,0],['bridge',3,0],['ramp',1,0],['brokenbridge',1,2]], music:'dnb_liquid', desc:'Arrozales en terrazas y puentes rojos.', rec:['banera','quad'] }),
-  M({ id:'himalaya', name:'Himalaya', region:'Asia', price:19000, seed:41, amp0:2.0, ampMax:12, wl:36, feats:[['ice',3,0],['snow',2,0],['brokenbridge',2,0],['rock',2,0],['bridge',1,0]], fx:'wind', music:'dnb_adrenalina', desc:'Hielo, puentes colgantes y ráfagas de viento.', rec:['motonieve','tanque'] }),
-  M({ id:'guilin', name:'Karst de Guilin', region:'Asia', price:23000, seed:43, amp0:1.7, wl:32, feats:[['mud',3,0],['bridge',2,0],['ramp',2,0],['logs',2,0],['gap',1,1]], fx:'fog', music:'dnb_liquid', desc:'La niebla esconde los obstáculos.', rec:['quad','jeep'] }),
-  M({ id:'wadirum', name:'Wadi Rum', region:'Asia', price:27000, seed:47, amp0:2.0, wl:56, rough:0.6, surf:0, feats:[['sand',3,0],['mound',3,0],['gap',2,0],['rock',1,0],['ramp',2,1]], music:'dnb_adrenalina', desc:'Dunas rojas y arcos de roca.', rec:['buggy','dakar'] }),
-  M({ id:'machupicchu', name:'Machu Picchu', region:'América', price:32000, seed:53, amp0:2.2, ampMax:13, wl:30, rough:1.3, feats:[['steps',4,0],['brokenbridge',2,0],['rock',2,0],['bridge',1,0]], fx:'altitude', music:'chiptune', desc:'Escalones incas. El motor pierde fuerza con la altura.', rec:['trial','excavadora'] }),
-  M({ id:'sietecolores', name:'Montaña de 7 Colores', region:'América', price:37000, seed:59, amp0:2.0, wl:44, zones:[0, 3, 7, 1], feats:[['mound',3,0],['rock',2,0],['ramp',2,0],['gap',1,1]], music:'chiptune', desc:'Cada franja de color agarra distinto.', rec:['jeep','dakar'] }),
-  M({ id:'monumentvalley', name:'Monument Valley', region:'América', price:42000, seed:61, amp0:1.8, wl:50, feats:[['gap',3,0],['ramp',3,0],['rock',2,0],['mound',2,0]], music:'synthwave', desc:'Cañones que saltar a toda velocidad.', rec:['monster','rally'] }),
-  M({ id:'amazonas', name:'Amazonas', region:'América', price:48000, seed:67, amp0:1.7, wl:32, rough:1.3, feats:[['mud',4,0],['logs',3,0],['gap',2,0],['bridge',2,0]], fx:'rain', music:'dnb_adrenalina', desc:'Barro, troncos y lluvia tropical.', rec:['monster','tanque'] }),
-  M({ id:'patagonia', name:'Patagonia', region:'América', price:54000, seed:71, amp0:2.0, ampMax:12, wl:40, feats:[['rock',3,0],['ice',2,0],['mound',2,0],['steps',1,0]], fx:'wind', music:'dnb_liquid', desc:'Viento a favor y en contra.', rec:['dakartruck','minero'] }),
-  M({ id:'kilimanjaro', name:'Sabana del Kilimanjaro', region:'África', price:60000, seed:73, amp0:1.8, wl:46, feats:[['mound',3,0],['sand',2,0],['rock',2,0],['logs',2,0],['gap',1,1]], music:'dnb_adrenalina', desc:'Sabana dorada y montículos.', rec:['dakar','quad'] }),
-  M({ id:'sahara', name:'Sáhara', region:'África', price:67000, seed:79, amp0:2.4, ampMax:13, wl:62, rough:0.5, feats:[['sand',4,0],['mound',3,0],['gap',2,1]], fx:'sandstorm', music:'synthwave', desc:'Dunas enormes y tormentas de arena.', rec:['dakartruck','buggy'] }),
-  M({ id:'outback', name:'Outback australiano', region:'Oceanía', price:74000, seed:83, amp0:1.8, wl:44, feats:[['rock',3,0],['mound',2,0],['ramp',2,0],['sand',2,0]], music:'chiptune', desc:'Tierra roja, rocas y saltos.', rec:['monster','chopper'] }),
-  M({ id:'islandia', name:'Islandia', region:'Europa', price:82000, seed:89, amp0:1.9, wl:38, feats:[['lavagap',3,0],['geyser',3,0],['rock',2,0],['ice',2,0]], music:'dnb_adrenalina', desc:'Géiseres que te lanzan y ríos de lava.', rec:['onix','lowrider'] }),
-  M({ id:'luna', name:'Luna', region:'Espacio', price:90000, seed:51, g:4.2, amp0:2.0, ampMax:14, wl:34, rough:1.4, feats:[['crater',4,0],['mound',3,0],['ramp',2,0],['gap',2,1]], music:'synthwave', desc:'Gravedad baja: vuelos eternos.', rec:['rover','moto'] }),
-  M({ id:'marte', name:'Marte', region:'Espacio', price:100000, seed:97, g:7.5, amp0:2.2, ampMax:14, wl:38, feats:[['crater',3,0],['rock',3,0],['sand',2,0],['gap',1,1]], fx:'sandstorm', music:'dnb_adrenalina', desc:'Cañones rojos y tormentas de polvo.', rec:['rover','tanque'] }),
-  M({ id:'halloween', name:'Halloween', region:'Especial', price:110000, seed:101, amp0:1.7, wl:36, feats:[['mud',2,0],['logs',3,0],['gap',2,0],['mound',2,0],['brokenbridge',1,1]], fx:'night', music:'chiptune', desc:'Cementerio de noche. Ideal para el ataúd.', rec:['ataud','monster'] }),
+  M({ id:'escocia', name:'Highlands de Escocia', region:'Europa', price:8000, seed:17, amp0:1.5, wl:34, rough:1.2, feats:[['mud',3,0],['rock',2,0],['bridge',2,0],['logs',2,0],['steps',1,1],['brokenbridge',1,2]], fx:'rain', music:'dnb_liquid', desc:'Turba, lluvia que quita agarre y puentes de piedra.', rec:['tractor','jeep'] }),
+  M({ id:'alpes', name:'Alpes suizos', region:'Europa', price:14000, seed:23, amp0:1.8, ampMax:11, wl:36, feats:[['snow',3,0],['rock',2,0],['steps',2,0],['ramp',1,0],['ice',2,1],['gap',1,2]], music:'synthwave', desc:'Prados, nieve y rampas alpinas.', rec:['motonieve','dakar'] }),
+  M({ id:'noruega', name:'Fiordos de Noruega', region:'Europa', price:20000, seed:29, amp0:1.6, wl:40, feats:[['gap',3,0],['ramp',2,0],['rock',2,0],['bridge',2,0],['ice',1,1]], music:'dnb_adrenalina', desc:'Saltos sobre los fiordos. No te quedes corto.', rec:['buggy','rally'] }),
+  M({ id:'montserrat', name:'Montserrat', region:'Europa', price:25000, seed:31, amp0:2.0, ampMax:12, wl:30, rough:1.4, feats:[['rock',4,0],['steps',3,0],['mound',2,0],['ramp',1,1]], music:'synthwave', desc:'Roca, escalones y subidas muy empinadas.', rec:['trial','tanque'] }),
+  M({ id:'fuji', name:'Monte Fuji', region:'Asia', price:30000, seed:37, amp0:1.6, wl:38, feats:[['steps',3,0],['mud',2,0],['bridge',3,0],['ramp',1,0],['brokenbridge',1,2]], music:'dnb_liquid', desc:'Arrozales en terrazas y puentes rojos.', rec:['banera','quad'] }),
+  M({ id:'himalaya', name:'Himalaya', region:'Asia', price:36000, seed:41, amp0:2.0, ampMax:12, wl:36, feats:[['ice',3,0],['snow',2,0],['brokenbridge',2,0],['rock',2,0],['bridge',1,0]], fx:'wind', music:'dnb_adrenalina', desc:'Hielo, puentes colgantes y ráfagas de viento.', rec:['motonieve','tanque'] }),
+  M({ id:'guilin', name:'Karst de Guilin', region:'Asia', price:42000, seed:43, amp0:1.7, wl:32, feats:[['mud',3,0],['bridge',2,0],['ramp',2,0],['logs',2,0],['gap',1,1]], fx:'fog', music:'dnb_liquid', desc:'La niebla esconde los obstáculos.', rec:['quad','jeep'] }),
+  M({ id:'wadirum', name:'Wadi Rum', region:'Asia', price:48000, seed:47, amp0:2.0, wl:56, rough:0.6, surf:0, feats:[['sand',3,0],['mound',3,0],['gap',2,0],['rock',1,0],['ramp',2,1]], music:'dnb_adrenalina', desc:'Dunas rojas y arcos de roca.', rec:['buggy','dakar'] }),
+  M({ id:'machupicchu', name:'Machu Picchu', region:'América', price:54000, seed:53, amp0:2.2, ampMax:13, wl:30, rough:1.3, feats:[['steps',4,0],['brokenbridge',2,0],['rock',2,0],['bridge',1,0]], fx:'altitude', music:'chiptune', desc:'Escalones incas. El motor pierde fuerza con la altura.', rec:['trial','excavadora'] }),
+  M({ id:'sietecolores', name:'Montaña de 7 Colores', region:'América', price:60000, seed:59, amp0:2.0, wl:44, zones:[0, 3, 7, 1], feats:[['mound',3,0],['rock',2,0],['ramp',2,0],['gap',1,1]], music:'chiptune', desc:'Cada franja de color agarra distinto.', rec:['jeep','dakar'] }),
+  M({ id:'monumentvalley', name:'Monument Valley', region:'América', price:66000, seed:61, amp0:1.8, wl:50, feats:[['gap',3,0],['ramp',3,0],['rock',2,0],['mound',2,0]], music:'synthwave', desc:'Cañones que saltar a toda velocidad.', rec:['monster','rally'] }),
+  M({ id:'amazonas', name:'Amazonas', region:'América', price:72000, seed:67, amp0:1.7, wl:32, rough:1.3, feats:[['mud',4,0],['logs',3,0],['gap',2,0],['bridge',2,0]], fx:'rain', music:'dnb_adrenalina', desc:'Barro, troncos y lluvia tropical.', rec:['monster','tanque'] }),
+  M({ id:'patagonia', name:'Patagonia', region:'América', price:78000, seed:71, amp0:2.0, ampMax:12, wl:40, feats:[['rock',3,0],['ice',2,0],['mound',2,0],['steps',1,0]], fx:'wind', music:'dnb_liquid', desc:'Viento a favor y en contra.', rec:['dakartruck','minero'] }),
+  M({ id:'kilimanjaro', name:'Sabana del Kilimanjaro', region:'África', price:84000, seed:73, amp0:1.8, wl:46, feats:[['mound',3,0],['sand',2,0],['rock',2,0],['logs',2,0],['gap',1,1]], music:'dnb_adrenalina', desc:'Sabana dorada y montículos.', rec:['dakar','quad'] }),
+  M({ id:'sahara', name:'Sáhara', region:'África', price:89000, seed:79, amp0:2.4, ampMax:13, wl:62, rough:0.5, feats:[['sand',4,0],['mound',3,0],['gap',2,1]], fx:'sandstorm', music:'synthwave', desc:'Dunas enormes y tormentas de arena.', rec:['dakartruck','buggy'] }),
+  M({ id:'outback', name:'Outback australiano', region:'Oceanía', price:94000, seed:83, amp0:1.8, wl:44, feats:[['rock',3,0],['mound',2,0],['ramp',2,0],['sand',2,0]], music:'chiptune', desc:'Tierra roja, rocas y saltos.', rec:['monster','chopper'] }),
+  M({ id:'islandia', name:'Islandia', region:'Europa', price:99000, seed:89, amp0:1.9, wl:38, feats:[['lavagap',3,0],['geyser',3,0],['rock',2,0],['ice',2,0]], music:'dnb_adrenalina', desc:'Géiseres que te lanzan y ríos de lava.', rec:['onix','lowrider'] }),
+  M({ id:'luna', name:'Luna', region:'Espacio', price:104000, seed:51, g:4.2, amp0:2.0, ampMax:14, wl:34, rough:1.4, feats:[['crater',4,0],['mound',3,0],['ramp',2,0],['gap',2,1]], music:'synthwave', desc:'Gravedad baja: vuelos eternos.', rec:['rover','moto'] }),
+  M({ id:'marte', name:'Marte', region:'Espacio', price:109000, seed:97, g:7.5, amp0:2.2, ampMax:14, wl:38, feats:[['crater',3,0],['rock',3,0],['sand',2,0],['gap',1,1]], fx:'sandstorm', music:'dnb_adrenalina', desc:'Cañones rojos y tormentas de polvo.', rec:['rover','tanque'] }),
+  M({ id:'halloween', name:'Halloween', region:'Especial', price:114000, seed:101, amp0:1.7, wl:36, feats:[['mud',2,0],['logs',3,0],['gap',2,0],['mound',2,0],['brokenbridge',1,1]], fx:'night', music:'chiptune', desc:'Cementerio de noche. Ideal para el ataúd.', rec:['ataud','monster'] }),
   M({ id:'obras', name:'Ciudad en obras', region:'Especial', price:120000, seed:103, amp0:1.5, wl:40, feats:[['ramp',3,0],['steps',3,0],['gap',2,0],['rock',2,0]], music:'dnb_adrenalina', desc:'Rampas de obra y andamios.', rec:['bus','hormigonera'] }),
 ];
 MAPS.forEach((m, i) => { m.sev0 = 0.14 + i * 0.012; if (!m.test) { m.amp0 = Math.min(m.amp0, 1.15 + i * 0.02); m.ampGrow = Math.min(m.ampGrow, 240); } });
@@ -762,7 +762,7 @@ const UPGRADES = [
   { id:'fuel', name:'Depósito', icon:'⛽' },
 ];
 const UP_MAX = 10;
-function upgradeCost(vi, lvl){ const f = 1 + vi * 0.3; return Math.round(180 * f * Math.pow(1.55, lvl) / 10) * 10; }
+function upgradeCost(vi, lvl){ const f = 1 + vi * 0.3; return Math.round(450 * f * Math.pow(1.43, lvl) / 10) * 10; }   // el primer nivel ya cuesta algo; el último, parecido a antes
 
 function defaultCfg(def){ return { turbo:def.rocket ? 'cohete' : 'no', trac:def.trac, exclusiva:'no', caja:'serie', llantas:'serie', aero:'no', deposito:'serie', electro:'no', escape:'serie', motor:'serie', tires:'serie', rsize:'serie', susp:'serie', peso:'serie', color:def.color, color2:def.color2 || '#37474f', spring:null, pattern:'liso', rim:'plata', helmet:'#fafafa' }; }
 
@@ -1548,6 +1548,8 @@ function updateEnv(dt){
 // ---------- combos de trucos ----------
 // cada truco (voltereta, vuelo, caballito, aterrizaje perfecto) suma al combo; si encadenas otro antes de 3,5 s
 // sube el multiplicador (×1,5, ×2… hasta ×5). El extra se cobra al cerrar el combo; si vuelcas, se pierde.
+const TRICK_K = 0.4;   // las acrobacias suman, pero las monedas del camino y llegar lejos pesan más
+function trickMul(){ return mapMul() * TRICK_K; }
 function comboMul(n){ return Math.min(5, 1 + 0.5 * (n - 1)); }
 function comboAdd(name, base){
   if (!run.cb) run.cb = { n:0, pts:0, t:0, names:[] };
@@ -1597,7 +1599,7 @@ function update(dt){
     for (const w of car.wheels) { const l = terr.ceilAt(w.x) - 0.7; if (w.y > l) { w.y = l; if (w.vy > 0) w.vy = 0; } }
   }
   if (car.saved) { car.saved = false; popup('casco'); sfx('pieza'); }
-  if (car.crush && car.grounded && !wasGround && run.lastVy < -7) { const b = Math.round(-run.lastVy * 4 * mapMul()); run.bonus += b; popup('aplastado', '+' + b); }
+  if (car.crush && car.grounded && !wasGround && run.lastVy < -7) { const b = Math.round(-run.lastVy * 4 * trickMul()); run.bonus += b; popup('aplastado', '+' + b); }
   if (run.pass && car.grounded && !wasGround && run.lastVy < -9.5) { run.pass--; run.passLost++; popup(null, '¡Un pasajero ha salido volando!', '#ff8a80'); blip(440, 330, 0.3, 'sine', 0.04); }
   run.lastVy = car.vy;
   if (!map.test) {
@@ -1620,7 +1622,7 @@ function update(dt){
       const nb = run.seq.filter(c => c === 'B').length, nf = run.seq.length - nb, n = run.seq.length;
       const mixed = nb > 0 && nf > 0;
       let b = (nb * 100 + nf * 130) * (mixed ? 1.5 : 1) * (n > 1 ? 1 + 0.25 * (n - 1) : 1) * (P.flipM || 1);
-      b = Math.round(b * mapMul());
+      b = Math.round(b * trickMul());
       const rot = mixed ? 'combo' : n === 2 ? 'doble' : n >= 3 ? 'triple' : nb ? 'backflip' : 'frontflip';
       const txt = (mixed ? run.seq.map(c => c === 'B' ? 'BACK' : 'FRONT').join(' + ') : (n > 1 ? n + ' × ' : '') + (nb ? 'BACKFLIP' : 'FRONTFLIP')) + (b ? '  +' + b : '');
       run.bonus += b; comboAdd(rot, b); car.nitro = Math.min(1, car.nitro + 0.35 * n); run.flipShow = 1.2;
@@ -1632,11 +1634,11 @@ function update(dt){
       else popup(rot, txt, mixed ? '#ff80ab' : nf ? '#ffab40' : '#ffeb3b');
       sfx(n > 1 || mixed ? 'combo' : 'etapa', 0.5);
       if (Math.random() < 0.6) aiSay(AI_LINES[6]);
-    } else if (run.air > 1.6 && !car.crashed) { const b = Math.round(run.air * 20 * mapMul()); run.bonus += b; comboAdd('vuelo', b); popup('vuelo', b ? '+' + b : ''); }
+    } else if (run.air > 1.6 && !car.crashed) { const b = Math.round(run.air * 20 * trickMul()); run.bonus += b; comboAdd('vuelo', b); popup('vuelo', b ? '+' + b : ''); }
     if (run.air > 1.1 && !car.crashed && car.wheels.length >= 2 && car.wheels.every(w => w.contact)) {
       const sl = Math.atan2(terr.H(car.x + 1) - terr.H(car.x - 1), 2);
       let d = car.a - sl; d = Math.atan2(Math.sin(d), Math.cos(d));
-      if (Math.abs(d) < 0.14) { const b = Math.round((30 + run.air * 18) * mapMul()); run.bonus += b; comboAdd('perfecto', b); popup('perfecto', '+' + b, '#80d8ff'); buzz([18, 50, 30]); }
+      if (Math.abs(d) < 0.14) { const b = Math.round((30 + run.air * 18) * trickMul()); run.bonus += b; comboAdd('perfecto', b); popup('perfecto', '+' + b, '#80d8ff'); buzz([18, 50, 30]); }
     }
     if (run.air > 0.7 && !car.crashed) buzz(Math.round(Math.min(55, 12 + run.air * 14)));
     run.air = 0; run.airRot = 0; run.seq = [];
@@ -1652,7 +1654,7 @@ function update(dt){
     } else if (run.wh > 0) {
       const d = run.wh; run.wh = 0; run.whLost = 0;
       if (d >= 4 && !car.crashed) {
-        const b = Math.round(d * 3 * mapMul() * (P.whM || 1));
+        const b = Math.round(d * 3 * trickMul() * (P.whM || 1));
         run.bonus += b; if (d >= 8) comboAdd('caballito', b); run.whBest = Math.max(run.whBest, d);
         const R = map.test ? save.recWT : save.recW, prev = R[def.id] || 0;
         const rec = d > prev; if (rec) R[def.id] = Math.round(d * 10) / 10;
