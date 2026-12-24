@@ -4,4 +4,6 @@
     <string name="title_activity_main">Gear Up!</string>
     <string name="package_name">com.fibla.gearup</string>
     <string name="custom_url_scheme">com.fibla.gearup</string>
+    <!-- ID de la app en AdMob. Este es el de PRUEBA de Google: cámbialo por el tuyo antes de publicar -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

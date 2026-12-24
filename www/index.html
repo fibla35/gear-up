@@ -8,6 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
+#adFuelBtn{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:30;border:none;border-radius:14px;padding:10px 18px;font-family:'Lilita One',sans-serif;font-size:20px;color:#fff;background:linear-gradient(180deg,#43d17a,#1f9a52);box-shadow:0 4px 0 #0f6a36,0 6px 14px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center}#adFuelBtn small{font-family:Nunito,sans-serif;font-size:11px;opacity:.9}#adFuelBtn.hidden{display:none}
+#adSim{position:fixed;inset:0;z-index:99;background:#000d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One',sans-serif;font-size:34px}#adSim small{font-family:Nunito,sans-serif;font-size:14px;opacity:.7}
+#bAdX2{background:linear-gradient(180deg,#ffd54a,#f0a020);color:#3a2400}
+.rotTxt{font-family:'Lilita One','Arial Black',Impact,sans-serif;font-style:italic;text-transform:uppercase;line-height:.95;text-align:center;letter-spacing:.5px;color:#ffd23a;background:linear-gradient(180deg,var(--c1,#fff6a8) 0%,var(--c2,#ffc21a) 55%,var(--c3,#ff7a00) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #3a1600;filter:drop-shadow(0 3px 0 #3a1600) drop-shadow(0 6px 8px rgba(0,0,0,.45));transform:rotate(-4deg);margin:2px auto 6px;padding:0 6px}
+.ovRot.rotTxt{font-size:min(9vw,56px)}.ovRec.rotTxt{font-size:min(5vw,30px)}.chBan.rotTxt{font-size:38px;width:auto}.pop .rotTxt{font-size:min(5vw,30px);-webkit-text-stroke:1.5px #3a1600}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #cv,#hud,#gas,#brake,#nitroBtn,.lean{touch-action:none}
 .screen *{touch-action:pan-x pan-y}
@@ -405,6 +410,7 @@ body.trialRun #distBox{min-width:190px;background:rgba(12,21,38,.78);border:1px 
 #trialProgress{height:5px;background:#ffffff30;border-radius:6px;overflow:hidden;margin:5px 0 1px}
 #trialProgressFill{display:block;height:100%;background:#79d98a;width:0%}
 body:not(.trialRun) #trialProgress{display:none}
+body.trialRun.hudLite #best{display:none}
 body.trialRun #best{color:#c6e8fa;font-size:11px}
 #trialCoach{display:none;margin-top:3px;color:#d9e7f2;font-size:11px;line-height:1.2}
 body.trialRun #trialCoach{display:block}
@@ -517,6 +523,7 @@ body.trialRun #leanBox{bottom:calc(min(30vw,150px) + 10px + env(safe-area-inset-
   <button class="pedal" id="gas"><span>GAS</span></button>
   <div id="gearBox"><button id="gUp">▲</button><button id="gDn">▼</button></div>
   <button id="nitroBtn" class="hidden"><span>NITRO</span></button>
+  <button id="adFuelBtn" class="hidden">📺 <b>+ Gasolina</b><small>ver anuncio</small></button>
   <div id="leanBox" class="hidden"><button class="lean" id="leanB">◀<small>PESO ATRÁS</small></button><button class="lean" id="leanF">▶<small>PESO DELANTE</small></button></div>
   <div id="aiBox" class="hidden"><img src="img/onix/6.webp"><span></span></div>
 </div>
@@ -1562,6 +1569,7 @@ const AI_LINES = ['¡Agárrate fuerte!', 'Sensores al 100 %.', 'Detecto un salto
 
 function gearKey(c){ return c.def.id + '_' + (upOf(c.def.id).engine || 0) + '_' + ((c.cfg && c.cfg.motor) || '') + '_' + ((c.cfg && c.cfg.caja) || ''); }
 function startRun(){
+  if (typeof adFuelOffer === 'function') adFuelOffer(false);
   input.gas = input.brake = input.nitro = input.leanB = input.leanF = false;
   if (eng) { eng.gear = null; eng.shiftT = 0; }
   const TC = typeof trialCtx !== 'undefined' && trialCtx;
@@ -1643,10 +1651,17 @@ function collect(){
 // rótulos: imagen + texto pequeño
 const ROT = { cofre:'x0', legendario:'x1', entrega:'x2', perfecto:'x3', combo:'x4', tunel:'x5', voltereta:'a0', vuelo:'a1', ko:'a2', volcado:'a3', etapa:'a4', fuel:'a5', lava:'a6', atascado:'a7', gasolina:'a8', casco:'a9', aplastado:'a10', nuevorecord:'a11',
   backflip:'b0', frontflip:'b1', combo:'b2', doble:'b5', triple:'b6', caballito:'b7', record:'b8', mega:'b9', perfecto:'b10' };
+// En inglés los rótulos dibujados en español se sustituyen por texto con el mismo estilo
+const ROT_EN = { a0:['Flip!'], a1:['Airtime!','#e8fbff','#5ec8ff','#1d6fe0'], a10:['Crushed!'], a11:['New record!','#f4ffb0','#8be04a','#2e9a1a'], a2:['Driver KO!','#fff0f0','#ff5a4a','#b0101a'], a3:['Flipped over!'], a4:['Stage!'], a5:['Out of fuel!','#fff0f0','#ff5a4a','#b0101a'], a6:['Into the lava!','#fff3c0','#ff8a1a','#c01800'], a7:['Stuck!','#f6e3c8','#c98a4a','#6a3a14'], a8:['Fuel!','#f4ffb0','#8be04a','#2e9a1a'], a9:['Pro helmet!','#e8fbff','#5ec8ff','#1d6fe0'],
+  b0:['Backflip!','#e8fbff','#5ec8ff','#1d6fe0'], b1:['Frontflip!'], b10:['Perfect!'], b2:['Combo!','#ffe0ff','#e05ae0','#6a1a8a'], b5:['Double!','#e8fbff','#5ec8ff','#1d6fe0'], b6:['Triple!','#fff3c0','#ff8a1a','#c01800'], b7:['Wheelie!','#f4ffb0','#8be04a','#2e9a1a'], b8:['Record!'], b9:['Mega jump!','#e8fbff','#5ec8ff','#1d6fe0'],
+  x0:['Chest!'], x1:['Legendary!','#fff6d0','#e0b84a','#7a5a10'], x2:['Delivered!','#fff3c0','#ff8a1a','#c01800'], x3:['Perfect!','#e8fbff','#5ec8ff','#1d6fe0'], x4:['Combo!','#ffe0ff','#e05ae0','#b0105a'], x5:['Tunnel!','#f0f0f0','#b8b8b8','#5a5a5a'] };
+function rotEN(code){ return save.lang === 'en' && ROT_EN[code]; }
+function rotStyle(e){ return (e[1] ? `--c1:${e[1]};--c2:${e[2]};--c3:${e[3]}` : ''); }
+function rotHTML(code, cls){ const e = rotEN(code); return e ? `<div class="${cls} rotTxt" style="${rotStyle(e)}">${e[0]}</div>` : `<img class="${cls}" src="img/rot/${code}.webp">`; }
 function popup(rot, txt, col, cls){
   const box = document.getElementById('popups'); const p = document.createElement('div'); p.className = 'pop' + (cls ? ' ' + cls : '');
   const code = ROT[rot] || rot;
-  if (code && /^[abx]\d+$/.test(code)) { const i = document.createElement('img'); i.src = 'img/rot/' + code + '.webp'; p.appendChild(i); }
+  if (code && /^[abx]\d+$/.test(code)) { const e = rotEN(code); if (e) { const t = document.createElement('div'); t.className = 'rotTxt'; t.setAttribute('style', rotStyle(e)); t.textContent = e[0]; p.appendChild(t); } else { const i = document.createElement('img'); i.src = 'img/rot/' + code + '.webp'; p.appendChild(i); } }
   if (txt) { const s = document.createElement('div'); s.className = 'popTxt'; s.textContent = txt; if (col) s.style.color = col; p.appendChild(s); }
   while (box.children.length > 2) box.firstChild.remove();
   box.appendChild(p); setTimeout(() => p.remove(), 1500);
@@ -1824,8 +1839,9 @@ function update(dt){
     // sin gasolina: como mucho 10 s más (aunque siga rodando cuesta abajo), con cuenta atrás los últimos 5
     const t0 = run.noFuelT || 0; run.noFuelT = t0 + dt;
     if (run.noFuelT > 5 && Math.floor(run.noFuelT) !== Math.floor(t0)) popup(null, '⛽ ' + (10 - Math.floor(run.noFuelT)), '#ff7043');
-    if (run.stillT > 1.4 || run.noFuelT >= 10) run.reason = 'fuel';
-  } else if (run.fuel > 0) run.noFuelT = 0;
+    const offer = !run.adFuel && !map.test && !map.trial && adAvailable(); adFuelOffer(offer);
+    if ((run.stillT > 1.4 && !offer) || run.noFuelT >= 10) run.reason = 'fuel';
+  } else if (run.fuel > 0) { run.noFuelT = 0; adFuelOffer(false); }
   if (run.reason) { run.overT += dt; if (run.overT > (run.reason === 'fuel' || run.reason === 'atascado' ? 0.3 : 1.3)) gameOver(); }
 
   // gancho de la grúa (péndulo)
@@ -1901,6 +1917,8 @@ function careerPay(d,prev,test){
   return {distance:Math.min(480,Math.floor(d*.60))+Math.min(800,Math.floor(Math.max(0,d-800)*.12)),record:d>prev?Math.min(250,Math.floor((d-prev)*.30)):0};
 }
 function gameOver(){
+  adFuelOffer(false);
+  if (!save.played) { save.played = 1; }
   if(run.paid)return;run.paid=true;
   if (run.cb) comboEnd(!!car.crashed);
   state = 'over'; engineSound(false, 0, 0);
@@ -1924,8 +1942,8 @@ function gameOver(){
   const evtHtml = !map.test && typeof eventResult === 'function' ? eventResult(d) : '';
   const rot = { ko:'a2', volcado:'a3', fuel:'a5', lava:'a6', atascado:'a7' }[run.reason];
   document.getElementById('ovBox').innerHTML =
-    (rot ? `<img class="ovRot" src="img/rot/${rot}.webp">` : '<h2>Fin</h2>') +
-    (rec ? `<img class="ovRec" src="img/rot/a11.webp">` : '') +
+    (rot ? rotHTML(rot, 'ovRot') : '<h2>Fin</h2>') +
+    (rec ? rotHTML('a11', 'ovRec') : '') +
     `<div class="res"><span>Distancia</span><span>${d} m</span></div>` +
     (map.test ? '' : `<div class="res ${recV ? 'recV' : ''}"><span>Récord con ${car.def.name}${recV && !rec ? ' · ¡nuevo!' : ''}</span><span>${Math.max(prevV, d)} m</span></div>`) +
     `<div class="res ${recS ? 'recV' : ''}"><span>Velocidad máx.${recS ? ' ¡récord!' : ''}</span><span>${run.vmax || 0} km/h · mejor ${Math.max(vPrev, run.vmax || 0)}</span></div>` +
@@ -1943,8 +1961,11 @@ function gameOver(){
     (chT != null ? (chT >= 0 ? `<div class="res chWin"><span><img src="img/chest/${chT}.webp"> ¡${CHEST[chT].n}!</span><span>Ábrelo en 🎁</span></div>` : `<div class="res"><span>🎁 Cofres llenos</span><span>abre alguno para ganar más</span></div>`) : '') +
     evtHtml + (run.dmgRun > 0.02 ? `<div class="res"><span>🔧 Daños en esta carrera</span><span>+${Math.round(run.dmgRun * 100)} % · repara en el taller</span></div>` : '') +
     `<div class="res big"><span>Total</span><span><span class="coin"></span> +${total}</span></div>` + xpRows(xpG) + mastRows(car.def, mastR) +
+    (!map.test && total > 0 ? `<div class="boxBtns"><button class="btn" id="bAdX2">📺 ×2 monedas (+${total})</button></div>` : '') +
     `<div class="boxBtns"><button class="btn blue" id="bGar">🚪 Salir al taller</button><button class="btn green" id="bRetry">↻ Otra vez</button></div>`;
   show('overlay'); if (rec) sfx('record', 0.6);
+  const bx2 = document.getElementById('bAdX2');
+  if (bx2) bx2.onclick = () => { if (!adAvailable()) { toast(tr('Anuncio no disponible ahora. Prueba en un momento.')); return; } showRewarded(() => { save.coins += total; persist(); bx2.disabled = true; bx2.textContent = '✔ +' + total; sfx('compra', 0.6); }); };
   document.getElementById('aiBox').classList.add('hidden');
   document.getElementById('bRetry').onclick = startRun;
   document.getElementById('bGar').onclick = openMenu;
@@ -1960,6 +1981,50 @@ function pause(){
   document.getElementById('bSet').onclick = () => settingsPanel(() => { state = 'play'; pause(); });
 }
 document.getElementById('pauseBtn').addEventListener('click', pause);
+
+// =====================================================================
+// ANUNCIOS CON RECOMPENSA (siempre voluntarios): ×2 monedas al terminar y gasolina extra 1 vez por partida.
+// En el móvil usa AdMob (plugin de Capacitor). En la web se simula para poder probarlo.
+// ⚠ IDs de PRUEBA de Google: antes de publicar, poner aquí el ID del bloque «Bonificado» de tu cuenta de AdMob
+//   (y el ID de la app en android/app/src/main/res/values/strings.xml → admob_app_id).
+const ADS_CFG = { rewardId: 'ca-app-pub-3940256099942544/5224354917' };
+let adsInit = false, adsReady = false, adsBusy = false;
+const admob = () => (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.AdMob) || null;
+async function adsSetup(){
+  const A = admob(); if (!A || adsInit) return; adsInit = true;
+  try { await A.initialize({}); } catch (e) {}
+  try { const ci = await A.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await A.showConsentForm(); } catch (e) {}   // consentimiento RGPD (Europa)
+  adsPrepare();
+}
+async function adsPrepare(){
+  const A = admob(); if (!A) return;
+  try { await A.prepareRewardVideoAd({ adId: ADS_CFG.rewardId }); adsReady = true; } catch (e) { adsReady = false; setTimeout(adsPrepare, 45000); }
+}
+const adAvailable = () => !adsBusy && (admob() ? adsReady : true);
+function showRewarded(onReward, onFail){
+  if (adsBusy) return; const A = admob();
+  const prevState = state; if (state === 'play') state = 'adpause'; engineSound(false, 0, 0);
+  const done = ok => { adsBusy = false; if (state === 'adpause') { state = prevState; last = performance.now(); } if (ok) onReward(); else if (onFail) onFail(); };
+  adsBusy = true;
+  if (!A) {   // versión web: anuncio simulado de 2,5 s
+    const d = document.createElement('div'); d.id = 'adSim'; d.innerHTML = '<div>📺 ' + tr('Anuncio') + '</div><small>' + tr('(simulado en la versión web)') + '</small>';
+    document.body.appendChild(d); setTimeout(() => { d.remove(); done(true); }, 2500); return;
+  }
+  if (!adsReady) { adsBusy = false; if (state === 'adpause') state = prevState; toast(tr('Anuncio no disponible ahora. Prueba en un momento.')); adsPrepare(); return; }
+  adsReady = false; let rewarded = false, handles = [];
+  const finish = () => { handles.forEach(h => h && h.remove && h.remove()); handles = []; done(rewarded); adsPrepare(); };
+  Promise.all([A.addListener('onRewardedVideoAdDismissed', finish), A.addListener('onRewardedVideoAdFailedToShow', finish)]).then(h => handles = h);
+  A.showRewardVideoAd().then(() => { rewarded = true; }).catch(() => {});
+}
+// botón de gasolina extra durante la cuenta atrás de «sin gasolina»
+function adFuelOffer(show){
+  const b = document.getElementById('adFuelBtn'); if (b) b.classList.toggle('hidden', !show);
+}
+document.getElementById('adFuelBtn').onclick = () => {
+  if (!run || run.adFuel || !adAvailable()) return;
+  showRewarded(() => { run.adFuel = 1; run.fuel = car.fuelMax * 0.4; run.noFuelT = 0; run.stillT = 0; adFuelOffer(false); popup('a8', '+ GASOLINA'); sfx('etapa', 0.4); });
+};
+setTimeout(adsSetup, 1500);
 
 // =====================================================================
 //  DIBUJO
@@ -2481,7 +2546,7 @@ function rebuiltLayers(def){
  let layer=REBUILT_CACHE.get(def.id);
  if(!layer){
   const atlas=new Image();layer={atlas,rig};REBUILT_CACHE.set(def.id,layer);
-  atlas.decoding='async';atlas.onload=()=>{if(state==='menu'&&VEHICLES[viewV]?.id===def.id)drawPreview();};atlas.src='img/atlas/'+def.id+'.png';
+  atlas.decoding='async';atlas.onload=()=>{if(state==='menu'&&VEHICLES[viewV]?.id===def.id)drawPreview();};atlas.src='img/atlas/'+def.id+'.webp';
  }
  if(layer.body)return layer;
  const a=layer.atlas;if(!a.complete||!a.naturalWidth)return null;
@@ -3018,7 +3083,8 @@ function drawPreview(){
 }
 
 // portada
-function enterMode(mode){audioInit();pendingPart=null;save.lastMode=mode;tab=mode==='trial'?'trial':'veh';viewV=Math.max(0,vIdx(save.selV));persist();openMenu();}
+function enterMode(mode){if(mode==='race'&&!save.played&&!save.tut){audioInit();save.lastMode='race';save.selV='jeep';save.selM='toscana';trialCtx=null;persist();startRun();return;}   // primer minuto: directo a conducir con el tutorial
+audioInit();pendingPart=null;save.lastMode=mode;tab=mode==='trial'?'trial':'veh';viewV=Math.max(0,vIdx(save.selV));persist();openMenu();}
 document.getElementById('titlePlay').onclick=()=>enterMode(save.lastMode==='trial'?'trial':'race');
 document.getElementById('titleRace').onclick=()=>enterMode('race');
 document.getElementById('titleTrial').onclick=()=>enterMode('trial');
@@ -3116,7 +3182,7 @@ function dailyRow(){
   }).join('')}</div>${ready ? '<button class="btn green" id="bDaily">🎁 Cobrar premio de hoy</button>' : '<p class="calNote">Vuelve mañana para el siguiente premio.</p>'}`;
 }
 function maybeDailyPopup(){
-  if (!dailyReady() || state !== 'menu') return;
+  if (!dailyReady() || state !== 'menu' || !(save.played || save.tut)) return;   // el jugador nuevo juega primero; el premio, al volver
   const box = document.getElementById('ovBox');
   box.innerHTML = `<h2>🎁 Premio diario</h2><p class="calNote">🔥 Entra cada día seguido: el día 7 te llevas un cofre legendario. Si fallas un día, la racha vuelve a empezar.</p>${dailyRow()}`;
   show('overlay');
@@ -3177,8 +3243,9 @@ function ghostRecord(){
 }
 function drawGhost(){
   if (!ghost || !ghostDef || !run || state === 'menu') return;
-  const i = Math.floor(run.t / GH_DT); if (i >= ghost.s.length) return;
+  const i = Math.floor(run.t / GH_DT); if (i < 0 || i >= ghost.s.length) return;
   const r0 = ghost.s[i], r1 = ghost.s[Math.min(i + 1, ghost.s.length - 1)], f = run.t / GH_DT - i, L = (a, b) => a + (b - a) * f;
+  if (!r0 || !r1) return;
   const x = L(r0[0], r1[0]) / 100, y = L(r0[1], r1[1]) / 100;
   if (Math.abs(x - car.x) < 0.8 && Math.abs(y - car.y) < 0.8) return;   // encima del coche no se ve
   const wheels = []; for (let k = 3; k + 2 < r0.length; k += 3) wheels.push({ x:x + L(r0[k], r1[k]) / 100, y:y + L(r0[k + 1], r1[k + 1]) / 100, r:ghostDef.wheels[(k - 3) / 3] ? ghostDef.wheels[(k - 3) / 3].r : 0.35, spin:r0[k + 2] / 100 });
@@ -3541,7 +3608,7 @@ startRun = function(){
   save.trialResults=save.trialResults||{};
   const record=save.trialResults[trialRecordKey(trialCtx.mi,trialCtx.z,trialCtx.mode)];
   document.getElementById('best').textContent=record?tr('Récord')+' '+record.time.toFixed(1)+' s · '+record.faults+' '+tr('Faltas'):TRIAL_LABEL[trialCtx.mode];
-  const nb = document.getElementById('nitroBtn'); nb.classList.remove('hidden'); nb.dataset.kind = 'jump'; nb.querySelector('span').textContent = 'IMPULSO';
+  const nb = document.getElementById('nitroBtn'); nb.classList.remove('hidden'); nb.dataset.kind = 'jump'; nb.querySelector('span').textContent = save.lang === 'en' ? 'HOP' : 'IMPULSO';
   document.getElementById('leanBox').classList.toggle('hidden', false);
   playMusic('funk_taller');
 };
@@ -3605,19 +3672,22 @@ update = function(dt){
   setP('nitroBtn', '--ch', Math.round(T.hopC * 50) * 2 + '%');
   const progress=riderClamp((car.x-2)/(terr.L-2),0,1);
   setT('dist',Math.floor(run.t/60)+':'+String(Math.floor(run.t%60)).padStart(2,'0'));
-  setT('stage',TRIAL_LABEL[T.mode]+' · '+tr('Faltas')+' '+T.faults+' · '+Math.round(progress*100)+'%');
+  const intro=run.t<5;   // HUD ligero: el nivel y los consejos generales solo al empezar
+  document.body.classList.toggle('hudLite',!intro);
+  setT('stage',(intro?TRIAL_LABEL[T.mode]+' · ':'')+tr('Faltas')+' '+T.faults);
   const lean=trialLeanInput(); document.getElementById('leanB').classList.toggle('on',lean<0);document.getElementById('leanF').classList.toggle('on',lean>0);
   setP('trialProgressFill','width',Math.round(progress*100)+'%');
   setP('trialGasFill','width',Math.round(Math.max(0,throttle())*100)+'%');
   const front=car.wheels.at(-1),near=trialObsIn(front.x-.3,front.x+1.6),wall=terr.H(front.x+front.r+.45)-(front.y-front.r);
   const hint=T.mode==='assist'?'Escuela · asistencia activa':risk>.68?(pred>0?'Inclínate hacia delante':'Lleva el peso atrás'):T.hopC<.99?'Impulso recargando':near&&wall>.28&&Math.abs(car.vx)<.30&&run.t>4?'Si no sube, retrocede y toma impulso':near&&wall>.28&&car.vx<2.8?'Escalón: peso atrás + impulso':near?'Gas a toques y controla el peso':'Gas progresivo · toca para dosificar';
-  setT('trialCoach',hint);
+  const generic=T.mode==='assist'||hint==='Gas a toques y controla el peso'||hint==='Gas progresivo · toca para dosificar';
+  setT('trialCoach',intro||!generic?hint:'');
   if(run.reason||car.crashed)trialEnd(false);
   else if(car.x>=terr.L)trialEnd(true);
   else if(run.t>180){trialCtx.timedOut=true;trialEnd(false);}
 };
 const _openMenuT = openMenu;
-openMenu = function(){ trialCtx = null; document.body.classList.remove('trialRun'); document.getElementById('leanBox').classList.add('hidden'); _openMenuT(); };
+openMenu = function(){ trialCtx = null; document.body.classList.remove('trialRun','hudLite'); document.getElementById('leanBox').classList.add('hidden'); _openMenuT(); };
 const _gameOverT = gameOver;
 gameOver = function(){ if (trialCtx) { trialEnd(false); return; } _gameOverT(); };
 const _drawExtrasT = drawExtras;
@@ -3809,7 +3879,7 @@ function chestOpen(i){
   sfx('record', 0.6);
   const box = document.getElementById('ovBox');
   const ban = ch.tier === 3 ? 'x1' : 'x0';
-  box.innerHTML = `<img class="chBan" src="img/rot/${ban}.webp"><h2>${CHEST[ch.tier].n}</h2><img class="chestBig" src="img/chest/${ch.tier + 4}.webp">
+  box.innerHTML = `${rotHTML(ban, 'chBan')}<h2>${CHEST[ch.tier].n}</h2><img class="chestBig" src="img/chest/${ch.tier + 4}.webp">
     <div class="rewards">${got.map((g, k) => `<div class="rw" style="animation-delay:${0.25 + k * 0.35}s">${g.sw ? `<i class="rwSw" style="background:${g.sw}"></i>` : `<img src="img/${g.ico}.webp">`}<span>${g.t}</span></div>`).join('')}</div>
     <div class="boxBtns"><button class="btn green" id="bChOk">¡Genial!</button></div>`;
   show('overlay'); document.getElementById('bChOk').onclick = () => { hide('overlay'); chestPanel(); };
@@ -4039,6 +4109,8 @@ Object.assign(I18N_EN,{
 'Tiempo agotado':'Time up','Asistido':'Assisted','Experto':'Expert','Equilibrio y salto automático':'Balance and automatic hop','Equilibrio ligero, impulso manual':'Light balance assist, manual hop','Equilibrio y salto manuales':'Manual balance and hop','Moto prestada':'Loan bike','prueba gratis la primera zona':'try the first section free','Controla el peso del piloto.':'Shift your weight.','Pulsa IMPULSO después de comprimir la suspensión.':'Press HOP after compressing the suspension.','Las marcas se guardan por dificultad.':'Records are saved by difficulty.','IMPULSO':'HOP'
 });
 Object.assign(I18N_EN,{'CONTINUAR':'CONTINUE','JUGAR':'PLAY','Carrera':'Race','Vehículos, taller y mapas':'Vehicles, workshop and maps','Equilibrio y técnica':'Balance and technique','Garaje y circuitos':'Garage and tracks','Equilibrio y zonas técnicas':'Balance and technical zones','Zonas de Trial':'Trial sections','Vista previa':'Preview','vista previa':'preview','Actual → nueva pieza':'Current → new part','Portada':'Home','Montar':'Equip','zonas de Trial':'Trial sections'});
+Object.assign(I18N_EN, { '+ Gasolina':'+ Fuel', 'ver anuncio':'watch an ad', '×2 monedas':'×2 coins', 'Anuncio no disponible ahora. Prueba en un momento.':'Ad not available right now. Try again in a moment.', '(simulado en la versión web)':'(simulated in the web version)', 'Anuncio':'Ad', 'Ayuda en obstáculos':'Obstacle assist', 'Premio por distancia':'Distance reward', 'Nuevo récord':'New record', 'Circuito de pruebas':'Test track', 'Sin premios de carrera':'No race rewards' });
+Object.assign(I18N_EN, {"3. Elige una zona para jugar": "3. Pick a zone to play", "Atrás": "Back", "EQUILIBRIO": "BALANCE", "CORRIGE EL PESO": "SHIFT YOUR WEIGHT", "Escuela: equilibrio y salto automáticos · sin premios": "School: automatic balance and hop · no rewards", "Faltas (pie / desequilibrio)": "Faults (foot down / off balance)", "Faltas": "Faults", "Gas progresivo · toca para dosificar": "Progressive throttle · tap to feather", "Gas a toques y controla el peso": "Feather the gas and control your weight", "Escalón: peso atrás + impulso": "Step: lean back + hop", "Si no sube, retrocede y toma impulso": "If it won't climb, back up and take a run-up", "Impulso recargando": "Hop recharging", "Inclínate hacia delante": "Lean forward", "Lleva el peso atrás": "Shift your weight back", "Escuela · asistencia activa": "School · assist on", "Moto prestada: prueba la primera zona gratis. Compra esta moto para jugar las demás.": "Loan bike: try the first zone for free. Buy this bike to play the rest.", "Mantén el indicador en verde. Pisa el gas a toques y desplaza el peso; solo Asistido equilibra la moto por ti.": "Keep the indicator green. Feather the gas and shift your weight; only Assisted balances the bike for you.", "PROBAR MOTO · ZONA 1 ▶": "TRY BIKE · ZONE 1 ▶", "Peso manual · máxima exigencia": "Manual weight · maximum challenge", "Postura del piloto": "Rider posture", "Próxima zona pendiente": "Next zone to clear", "para abrir": "to unlock", "Equilibrio y salto manuales": "Manual balance and hop", "Equilibrio y técnica": "Balance and technique", "Equilibrio y zonas técnicas": "Balance and technical zones", "IMPULSO": "HOP"});
 const I18N_RE = (() => {
   const keys = Object.keys(I18N_EN).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp('(?<![\\p{L}])(' + keys.join('|') + ')(?![\\p{L}])', 'gu');

@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Compilar APK y AAB
 on:
   push:
     branches: [main]
@@ -12,27 +12,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Instalar dependencias
         run: npm ci
       - name: Copiar el juego al proyecto Android
         run: npx cap sync android
-      - name: Compilar
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Compilar APK de pruebas y AAB para Google Play
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon
       - name: Renombrar
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk GearUp.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk GearUp.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab GearUp-sin-firmar.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: GearUp-apk
-          path: GearUp.apk
+          name: GearUp
+          path: |
+            GearUp.apk
+            GearUp-sin-firmar.aab
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: Gear Up (compilación ${{ github.run_number }})
-          files: GearUp.apk
+          files: |
+            GearUp.apk
+            GearUp-sin-firmar.aab
           make_latest: true
