@@ -22,7 +22,7 @@ jobs:
       - name: Copiar el juego al proyecto Android
         run: npx cap sync android
       - name: Compilar APK de pruebas y AAB para Google Play
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon
+        run: cd android && chmod +x gradlew && set -o pipefail && ./gradlew assembleDebug bundleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
       - name: Renombrar
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk GearUp.apk
@@ -42,3 +42,12 @@ jobs:
             GearUp.apk
             GearUp-sin-firmar.aab
           make_latest: true
+      - name: Publicar el registro si falla
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: log-${{ github.run_number }}
+          name: Registro de error ${{ github.run_number }}
+          files: build.log
+          prerelease: true
+          make_latest: false
