@@ -16,7 +16,7 @@ android {
         applicationId "com.fibla.gearup"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "60").toInteger() + 100
+        versionCode = ((System.getenv("GITHUB_RUN_NUMBER") ?: "60") as Integer) + 100
         versionName "3.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
