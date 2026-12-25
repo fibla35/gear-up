@@ -426,7 +426,9 @@ body.trialRun #trialBalanceHud{display:block}
 .tz.nextZone{outline:2px solid #78d991;outline-offset:-2px}
 .tz .tzTime{display:block;color:#a8d1e4;font-size:9px;white-space:nowrap;margin-top:2px}
 .trialResume{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;padding:9px;border:1px solid #7bafbd55;border-radius:10px;background:#172b3959}.trialResume b{font-size:13px}.trialResume small{font-size:11px;color:#b9c9d7}
-body.trialRun #leanBox{bottom:calc(min(30vw,150px) + 10px + env(safe-area-inset-bottom))}
+body.trialRun #leanBox{bottom:calc(min(30vw,150px) + 22px + env(safe-area-inset-bottom));left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(23vw,120px) / 2 - min(12vw,62px) - 4px));gap:8px}
+body.trialRun .lean{width:min(12vw,62px);height:min(12vw,62px);font-size:21px}body.trialRun .lean small{font-size:7.5px}
+body.trialRun.pedS #leanBox{left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(18vw,94px) / 2 - min(12vw,62px) - 4px))}body.trialRun.pedXS #leanBox{left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(13vw,70px) / 2 - min(12vw,62px) - 4px));bottom:calc(min(17vw,86px) + 22px + env(safe-area-inset-bottom))}body.trialRun.pedS #leanBox{bottom:calc(min(23vw,114px) + 22px + env(safe-area-inset-bottom))}
 #trialModeNote{font-size:12px;color:#c5d7ed;margin:6px 0 10px}
  .vehicleFilters{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}.vf{font:inherit;font-size:13px;font-weight:bold;color:#dce7ef;background:#263947;border:1px solid #536674;border-radius:8px;padding:8px 11px;cursor:pointer}.vf.active{color:#fff;background:#387b44;border-color:#80bf70}.vf:focus-visible{outline:2px solid #ffd740}.vehicleFilters+.vgrid{margin-top:0}
 /* Gear Up 3.0 — redesigned shell, no changes to race controls */
@@ -1593,7 +1595,7 @@ function startRun(){
     aiT:4, aiMsg:null, jumpPrev:false, nextObj:6, objs:[], rainT:0 };
   items = []; particles = [];
   if(map.trial) cam.s = Math.min(Hh/10.6,W/15.2)*Math.max(.7,Math.min(1.1,Math.sqrt(3.4/def.len)))*1.28;
-  cam.x = car.x; cam.y = car.y + 1; cam.vx = 0; cam.vy = 0; cam.look = 0;
+  cam.x = car.x; cam.y = car.y + 1; cam.vx = 0; cam.vy = 0; cam.look = 0; CAM_AX = trialCtx ? 0.48 : 0.3;
   state = 'play';
   show('hud'); hide('menu'); hide('overlay'); hide('title');
   const special = def.jump ? 'SALTO' : (car.turbo === 'nitro' || car.turbo === 'cohete') ? (car.turbo === 'cohete' ? 'COHETE' : 'NITRO') : null;
@@ -1866,6 +1868,8 @@ function update(dt){
   particles = particles.filter(p => p.life > 0); if(particles.length>budget)particles.splice(0,particles.length-budget);
   if (run.jumpFx > 0) run.jumpFx -= dt;
 
+  // en el trial (lento y de equilibrio) el piloto va más centrado en pantalla; en carrera, al 30 % para ver lo que viene
+  CAM_AX += ((trialCtx ? 0.48 : 0.3) - CAM_AX) * Math.min(1, dt * 3);
   // cámara (aleja más con vehículos largos)
   cam.vx = (cam.vx || 0) + (car.vx - (cam.vx || 0)) * Math.min(1, dt * 0.8);  // velocidad suavizada: la cámara no va adelante y atrás con los botes
   // la moto/coche se queda algo atrasado en pantalla (más margen para ver lo que viene); la cámara no se queda rezagada
@@ -2029,7 +2033,8 @@ setTimeout(adsSetup, 1500);
 // =====================================================================
 //  DIBUJO
 // =====================================================================
-function wx(x){ return (x - cam.x) * cam.s + W * 0.3; }
+let CAM_AX = 0.3;
+function wx(x){ return (x - cam.x) * cam.s + W * CAM_AX; }
 function wy(y){ return Hh * 0.52 - (y - cam.y) * cam.s; }
 function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function hx(n){ return (hashN(n, 991) + 1) / 2; }
@@ -2098,7 +2103,7 @@ function drawScenery(x0, x1){
 }
 function drawGround(){
   const a = artOf(map);
-  const x0 = cam.x - (W * 0.3) / cam.s - 2, x1 = cam.x + (W * 0.7) / cam.s + 2;
+  const x0 = cam.x - (W * CAM_AX) / cam.s - 2, x1 = cam.x + (W * (1 - CAM_AX)) / cam.s + 2;
   drawScenery(x0, x1);
   const st = terr.step;
   const i0 = Math.floor((x0 + terr.off) / st), i1 = Math.ceil((x1 + terr.off) / st);
@@ -2636,7 +2641,7 @@ let last = performance.now();
 // pared del fondo, vigas de madera y la montaña encima (detrás del vehículo)
 function drawTunnels(){
   if (!terr.tunnels.length) return;
-  const x0 = cam.x - (W * 0.3) / cam.s - 8, x1 = cam.x + (W * 0.7) / cam.s + 8, a = artOf(map), S = cam.s;
+  const x0 = cam.x - (W * CAM_AX) / cam.s - 8, x1 = cam.x + (W * (1 - CAM_AX)) / cam.s + 8, a = artOf(map), S = cam.s;
   for (const T of terr.tunnels) {
     if (T.x1 < x0 || T.x0 > x1) continue;
     const ax = Math.max(T.x0, x0), bx = Math.min(T.x1, x1), dx = 0.4;
@@ -2683,7 +2688,7 @@ function drawTunnels(){
 const TUN_STYLE = { alpes:4, himalaya:4, patagonia:4, noruega:0, escocia:0, montserrat:1, machupicchu:6, guilin:6, fuji:5, islandia:5, obras:3, wadirum:7, monumentvalley:7 };
 function drawTunnelFront(){
   if (!terr.tunnels.length) return;
-  const x0 = cam.x - (W * 0.3) / cam.s - 8, x1 = cam.x + (W * 0.7) / cam.s + 8, S = cam.s, st = TUN_STYLE[map.id] != null ? TUN_STYLE[map.id] : 2;
+  const x0 = cam.x - (W * CAM_AX) / cam.s - 8, x1 = cam.x + (W * (1 - CAM_AX)) / cam.s + 8, S = cam.s, st = TUN_STYLE[map.id] != null ? TUN_STYLE[map.id] : 2;
   for (const T of terr.tunnels) {
     if (T.x1 < x0 - 6 || T.x0 > x1 + 6) continue;
     const col = img('map/' + map.id + '/tcol'); if (!col) continue;
@@ -2698,7 +2703,7 @@ let darkCv = null;
 function drawTunnelDark(){
   run.tunK = 0;
   if (!terr.tunnels.length) return;
-  const x0 = cam.x - (W * 0.3) / cam.s - 2, x1 = cam.x + (W * 0.7) / cam.s + 2, S = cam.s;
+  const x0 = cam.x - (W * CAM_AX) / cam.s - 2, x1 = cam.x + (W * (1 - CAM_AX)) / cam.s + 2, S = cam.s;
   const vis = terr.tunnels.filter(T => T.x1 > x0 && T.x0 < x1); if (!vis.length) return;
   const T0 = terr.tunnelAt(car.x); run.tunK = T0 ? Math.min(1, (car.x - T0.x0) / 5, (T0.x1 - car.x) / 5) : 0;
   if (T0 && run.tunSeen !== T0) { run.tunSeen = T0; popup('tunel'); }
