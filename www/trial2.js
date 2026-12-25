@@ -79,60 +79,107 @@ function trialUpdatePose(dt,lean,auto,a){
     car.head[2]=.145;
   }
 }
+// Paletas elegidas por material y por función, no por el nombre del archivo.
+// Los obstáculos altos con pared vertical se reservan para niveles avanzados.
+const TRIAL_THEME={
+ trial_cantera:{low:['nat7','nat4','gen3','ram21'],mid:['nat0','nat1','gen3','ram17','ram19','ram27'],high:['nat6','ram13','ram17','ram19','ram27'],stack:['nat4','gen3','nat7'],step:"rock",deck:'stone'},
+ trial_bosque:{low:['nat3','nat7','gen4','ram25','nat4'],mid:['nat2','nat5','nat4','gen4','ram25','ram14'],high:['nat5','ram12','ram14','ram18','ram22'],stack:['nat3','nat7','gen4','ram25'],step:"earth",deck:'earth'},
+ trial_desguace:{low:['des4','gen2','gen0','des6','des0'],mid:['des0','des2','des3','des5','des6','gen1','ram23'],high:['des1','des7','des5','gen5','ram2','ram23'],stack:['gen2','des4','gen0','des6'],step:"rock",deck:'steel'},
+ trial_rio:{low:['nat7','nat4','ram25','nat3'],mid:['nat0','nat1','nat4','gen3','ram17','ram21'],high:['nat1','ram15','ram17','ram19','ram27'],stack:['nat7','nat4','ram25','gen3'],step:"rock",deck:'wet'},
+ trial_estadio:{low:['est2','gen2','est3','est6','gen0'],mid:['est0','est1','est3','est4','est5','est6','gen1','ram7','ram23'],high:['est4','est7','gen5','ram11','ram20','ram24'],stack:['gen2','est2','gen0','est6'],step:"wood",deck:'arena'}
+};
+const TRIAL_MATERIALS={
+ S_WOOD:['nat2','nat3','gen2','gen4','gen6','gen7','des5','est0','est1','est4','est5','ram0','ram1','ram3','ram6','ram7','ram12','ram20','ram25'],
+ S_ROCK:['nat0','nat1','nat4','nat6','nat7','gen3','gen5','des6','ram9','ram13','ram15','ram17','ram19','ram21','ram26','ram27'],
+ rubber:['gen1','des3','est2','ram23'],
+ steel:['des0','des1','des2','des4','des7','est3','est6','est7','gen0','ram2','ram5','ram8','ram11','ram24']
+};
+function trialObjectSurface(k,m){
+ if(TRIAL_MATERIALS.S_WOOD.includes(k))return S_WOOD;
+ if(TRIAL_MATERIALS.S_ROCK.includes(k))return S_ROCK;
+ if(TRIAL_MATERIALS.rubber.includes(k))return S_DIRT;
+ if(TRIAL_MATERIALS.steel.includes(k))return S_ROCK;
+ return m.surf;
+}
 function buildTrialCourse(t,m){
-  const R=makeRng(m.seed),z=m.zone;let scale=1+Math.min(z,7)*.12+Math.max(0,z-7)*.03+Math.max(0,(m.seed%13)-5)*.012,scaleM=0;
-  if(m.surf===S_MUD)scale*=.9;   // en barro los obstáculos un poco más bajos: agarra menos
-   // zonas 9 y 10: más largas y densas, no más altas
-  t.L=0;t.obs=[];t.sc=2.2+z*.18;
-  // Designed sequences: each teaches a new skill, with environment-specific art.
-  const recipes=[
-    'roll block climb roll step finish',
-    'block roll steps balance descent block finish',
-    'steps block climb double descent balance finish',
-    'roll double steps balance block descent double finish',
-    'climb gap roll steps double balance descent finish',
-    'steps stack balance gap climb double descent finish',
-    'double climb stack gap steps balance double descent finish',
-    'steps stack gap balance climb double stack descent gap finish',
-    'steps double stack balance gap climb stack descent double gap finish',
-    'double stack gap steps balance climb double stack gap descent steps finish'];
-  const palette=m.obs.filter(k=>!isBigRamp(k)&&TOB[k]);
-  const mat=k=>/^nat|ram14|ram27/.test(k)?S_ROCK:/^ram25|gen4/.test(k)?S_WOOD:/^des|est|gen/.test(k)?S_DIRT:m.surf;
-  const place=(x,h,width,lift=0)=>{
-    const k=palette[Math.floor(R()*palette.length)],T=TOB[k],ph=Math.max(...T.p);
-    const H=h/ph,w=Math.min(width,H*T.ar),actualH=w/T.ar;
-    const o={t:'img',x0:x,w,h:actualH,T,sink:0,dirt:TOB_DIRT.has(k),lift,surf:mat(k)};
-    t.obs.push(o);if(!o.dirt)t.deco.push({t:'tob',x0:x,x1:x+w,w,h:actualH,sink:0,lift,n:T.n});
-    return w;
-  };
-  const slab=(x,up,flat,dn,h,surf=m.surf)=>{const w=up+flat+dn;t.obs.push({t:'slab',x0:x,w,up,flat,dn,h,surf});return w;};
-  const step=(x,w,h)=>{t.obs.push({t:'step',x0:x,w,h,surf:S_ROCK});return w;};
-  const hole=(x,w,h)=>{t.obs.push({t:'gap',x0:x,w,h,exit:Math.max(.67,h*.80),surf:m.surf});return w;};
-  let x=8;
-  const sequence=recipes[z].split(' ');
-  const style={t_cantera:0,t_bosque:1,t_desguace:2,t_rio:3,t_estadio:4}[m.id.replace(/_\d+$/,'')]||0;
-  if(style&&sequence.length>4){const i=1+(style-1)%(sequence.length-3),j=i+1;[sequence[i],sequence[j]]=[sequence[j],sequence[i]];}
-  // zonas el doble de largas: el recorrido se repite con los obstáculos en otro orden antes de la meta
-  {const body=sequence.filter(k=>k!=='finish'),n=body.length,rot=body.map((_,i)=>body[(i+2+style)%n]);sequence.length=0;sequence.push(...body,...rot,'finish');}
-  for(const kind of sequence){
-    let w=0;
-    if(kind==='roll')w=slab(x,1.3,1.2,1.6,.38*scale);
-    if(kind==='block')w=place(x,.58*scale,2.6);
-    if(kind==='climb')w=slab(x,1.6,1.8,1.8,.82*scale);
-    if(kind==='step')w=step(x,2.6,.37*scale);
-    if(kind==='steps'){const n=3+(z>4?1:0),sw=1.05;for(let i=0;i<n;i++)step(x+i*sw,sw*(n-i)+1,Math.min(.25*scale,.42)*(i+1));w=n*sw+1;}
-    if(kind==='double'){const a=place(x,.52*scale,2.25),rest=z>=5?2.45:1.55;w=a+rest+place(x+a+rest,(z>=5?.57:.66)*scale,2.6);}
-    if(kind==='balance'){
-      if(z<3)w=slab(x,1.8,2.5,1.8,.65*scale,m.surf===S_MUD?S_ROCK:S_WOOD);
-      else{const o={t:'beam',x0:x,w:5.8,up:1.15,flat:3.5,dn:1.15,h:.48*scale,surf:S_WOOD,angle:0,vel:0};t.obs.push(o);t.deco.push({t:'trialBeam',x0:x,x1:x+o.w,o});w=o.w;}
-    }
-    if(kind==='descent')w=slab(x,2.7,.8,1.35,.72*scale);
-    if(kind==='gap'){const zg=Math.min(z,m.surf===S_MUD?4.5:6);/* en barro cuesta más salir del hueco */w=hole(x,2.5+zg*.23,.66+zg*.09);}
-    if(kind==='stack'){const a=slab(x,1.6,2.1,1.4,.58*scale);place(x+1.85,Math.min(.45*scale,.62),1.65,.58*scale);w=a;}
-    if(kind==='finish')w=slab(x,1.5,1.8,1.7,.42*scale);
-    x+=w+Math.max(kind==='gap'?4.2:3,5-z*.22)+R()*1.1;   // tras un hueco, sitio para aterrizar antes del siguiente obstáculo
-  }
-  t.L=Math.ceil(x+5);
+ const R=makeRng(m.seed),z=m.zone,theme=TRIAL_THEME[m.art]||TRIAL_THEME.trial_cantera;
+ // A dedicated RNG keeps the spacing deterministic independently of the art choices.
+ const A=makeRng(m.seed*71+193),recent=[];
+ let scale=1+Math.min(z,7)*.12+Math.max(0,z-7)*.03+Math.max(0,(m.seed%13)-5)*.012;
+ if(m.surf===S_MUD)scale*=.9;
+ t.L=0;t.obs=[];t.sc=2.2+z*.18;
+ const recipes=[
+ 'roll block climb roll step finish',
+ 'block roll steps balance descent block finish',
+ 'steps block climb double descent balance finish',
+ 'roll double steps balance block descent double finish',
+ 'climb gap roll steps double balance descent finish',
+ 'steps stack balance gap climb double descent finish',
+ 'double climb stack gap steps balance double descent finish',
+ 'steps stack gap balance climb double stack descent gap finish',
+ 'steps double stack balance gap climb stack descent double gap finish',
+ 'double stack gap steps balance climb double stack gap descent steps finish'];
+ // Distinct second half: same skill budget, but a different sequence with breathing spaces.
+ const alternatives=[
+ 'block roll step climb roll',
+ 'roll block descent balance steps block',
+ 'climb double balance steps block descent',
+ 'block balance double descent steps double roll',
+ 'double climb steps roll gap descent balance',
+ 'balance double climb descent steps gap stack',
+ 'steps double descent climb stack balance gap double',
+ 'balance double stack climb gap steps descent stack gap',
+ 'climb double gap steps stack descent balance double stack gap',
+ 'steps stack descent double balance gap climb steps stack double gap'];
+ const take=k=>{
+   const full=(theme[k]||theme.mid).filter(x=>TOB[x]);
+   const pool=full.filter(x=>!recent.includes(x));const opts=pool.length?pool:full.filter(x=>x!==recent.at(-1));
+   const key=(opts.length?opts:full)[Math.floor(A()*(opts.length||full.length))];
+   recent.push(key);if(recent.length>3)recent.shift();return key;
+ };
+ const place=(x,h,width,role='mid',lift=0)=>{
+   const k=take(role),T=TOB[k],ph=Math.max(...T.p);
+   const H=h/ph,w=Math.min(width,H*T.ar),actualH=w/T.ar;
+   const dirt=TOB_DIRT.has(k),sink=dirt?0:Math.min(.045,actualH*.06);
+   const o={t:'img',x0:x,w,h:actualH,T,sink,dirt,lift,surf:trialObjectSurface(k,m)};
+   t.obs.push(o);
+   if(!dirt)t.deco.push({t:'tob',x0:x,x1:x+w,w,h:actualH,sink,lift,n:T.n,o});
+   return w;
+ };
+ const slab=(x,up,flat,dn,h,surf=m.surf,kind='roll')=>{const w=up+flat+dn;t.obs.push({t:'slab',x0:x,w,up,flat,dn,h,surf,kind});return w;};
+ const step=(x,w,h)=>{t.obs.push({t:'step',x0:x,w,h,surf:theme.step==="wood"?S_WOOD:theme.step==="earth"?S_DIRT:S_ROCK});return w;};
+ const hole=(x,w,h)=>{t.obs.push({t:'gap',x0:x,w,h,exit:Math.max(.67,h*.80),surf:m.surf});return w;};
+ const first=recipes[z].split(' ').filter(k=>k!=='finish'),second=alternatives[z].split(' ');
+ const style={trial_cantera:0,trial_bosque:1,trial_desguace:2,trial_rio:3,trial_estadio:4}[m.art]||0;
+ if(style&&first.length>4){const i=1+(style-1)%(first.length-3),j=i+1;[first[i],first[j]]=[first[j],first[i]];}
+ const sequence=[...first,...second,'finish'];let x=8;
+ for(let idx=0;idx<sequence.length;idx++){
+   const kind=sequence[idx];let w=0;
+   if(kind==='roll')w=slab(x,1.3,1.2,1.6,.38*scale,m.surf,kind);
+   if(kind==='block')w=place(x,.58*scale,2.6,z<2?'low':z>6?'high':'mid');
+   if(kind==='climb')w=slab(x,1.6,1.8,1.8,.82*scale,m.surf,kind);
+   if(kind==='step')w=step(x,2.6,.37*scale);
+   if(kind==='steps'){const n=3+(z>4?1:0),sw=1.05;for(let i=0;i<n;i++)step(x+i*sw,sw*(n-i)+1,Math.min(.25*scale,.42)*(i+1));w=n*sw+1;}
+   if(kind==='double'){const a=place(x,.52*scale,2.25,'low'),rest=z>=5?2.45:1.75;w=a+rest+place(x+a+rest,(z>=5?.57:.66)*scale,2.6,z>6?'high':'mid');}
+   if(kind==='balance'){
+     if(z<3)w=slab(x,1.8,2.5,1.8,.65*scale,m.surf===S_MUD?S_ROCK:S_WOOD,kind);
+     else{const o={t:'beam',x0:x,w:5.8,up:1.15,flat:3.5,dn:1.15,h:.48*scale,surf:S_WOOD,angle:0,vel:0};t.obs.push(o);t.deco.push({t:'trialBeam',x0:x,x1:x+o.w,o});w=o.w;}
+   }
+   if(kind==='descent')w=slab(x,2.7,.8,1.35,.72*scale,m.surf,kind);
+   if(kind==='gap'){const zg=Math.min(z,m.surf===S_MUD?4.5:6);w=hole(x,2.5+zg*.23,.66+zg*.09);}
+   if(kind==='stack'){const a=slab(x,1.6,2.1,1.4,.58*scale,m.surf,kind);place(x+1.85,Math.min(.45*scale,.62),1.65,'stack',.58*scale);w=a;}
+   if(kind==='finish')w=slab(x,1.5,1.8,1.7,.42*scale,m.surf,kind);
+   // Flat recovery strip between the two halves, no new physics assists.
+   x+=w+Math.max(kind==='gap'?4.2:3,5-z*.22)+R()*1.1+(idx===first.length-1?3:0);
+ }
+ t.L=Math.ceil(x+5);
+}
+// The silhouette is shared by the renderer and the physics samples.
+function trialImageHeight(o,x){
+ const u=riderClamp((x-o.x0)/o.w,0,1),p=o.T.p,f=u*(p.length-1),i=Math.floor(f),frac=f-i;
+ const silhouette=(p[i]+((p[i+1]??p[i])-p[i])*frac)*o.h-o.sink+(o.lift||0);
+ const edge=Math.min(x-o.x0,o.x0+o.w-x);
+ return Math.max(0,Math.min(silhouette,.03+edge*(o.lift?9:5.5)));
 }
 // Balancín dinámico: plataforma con pivote, inclinación limitada y amortiguación.
 // Se actualiza sólo el caché de muestras de terreno bajo su extensión.
@@ -154,6 +201,30 @@ function updateTrialBeams(dt){
     const i0=Math.max(0,Math.floor((o.x0+terr.off)/terr.step)-1),i1=Math.min(terr.h.length-1,Math.ceil((o.x0+o.w+terr.off)/terr.step)+1);
     for(let i=i0;i<=i1;i++){terr.gen(i);terr.h[i]=terr.h.pop();terr.s[i]=terr.s.pop();terr.v[i]=terr.v.pop();}
   }
+}
+// These are background props, never rideable. Keep actual obstacles visibly clear.
+const TRIAL_SCENERY={
+ trial_cantera:[[3,.72],[4,.40],[5,.48]],
+ trial_bosque:[[0,.32],[1,.55],[4,.65],[5,.65]],
+ trial_desguace:[[4,.66]],
+ trial_rio:[[2,.55],[4,.60]],
+ trial_estadio:[[0,1.3],[1,.85],[2,.45],[3,.78],[4,.65]]
+};
+function drawTrialScenery(x0,x1){
+ const list=TRIAL_SCENERY[map.art]||[],spacing=map.art==='trial_estadio'?12:10;
+ if(!list.length)return;
+ for(let k=Math.floor(x0/spacing)-1;k<=Math.ceil(x1/spacing)+1;k++){
+   const seed=terr.m.seed+k*19,rand=q=>(hashN(q,seed)+1)*.5,x=k*spacing+(rand(k+3)-.5)*3.2;
+   if(x<3||x>terr.L-3||rand(k)<.19)continue;
+   const [id,hm]=list[Math.min(list.length-1,Math.floor(rand(k+11)*list.length))],name='map/'+map.art+'/o'+id,im=img(name);
+   if(!im)continue;
+   const h=hm*(.85+rand(k+4)*.25),w=h*SZ(name)[0]/SZ(name)[1];
+   // A footprint test, not just its centre, prevents decoration obscuring the ramps.
+   if(terr.obs.some(o=>x+w/2+.5>o.x0&&x-w/2-.5<o.x0+o.w))continue;
+   const by=terr.base(x)-.10;
+   ctx.save();ctx.globalAlpha=.78;ctx.filter='saturate(.77) brightness(.91)';
+   ctx.drawImage(fit(im,w*cam.s*DPR),wx(x-w/2),wy(by+h),w*cam.s,h*cam.s);ctx.restore();
+ }
 }
 // Renderer only — never writes terrain heights or collision information.
 function drawTrialSurfaceDetails(x0,x1){
@@ -189,8 +260,21 @@ function drawTrialSurfaceDetails(x0,x1){
         ctx.lineWidth=Math.max(1,s*.026);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X,wy(base(xx)));ctx.stroke();
         ctx.strokeStyle='rgba(255,244,218,.22)';ctx.lineWidth=Math.max(1,s*.014);ctx.beginPath();ctx.moveTo(X+2,Y+2);ctx.lineTo(X+2,wy(base(xx)));ctx.stroke();
         if(wood){ctx.fillStyle='#50483d';ctx.beginPath();ctx.arc(X+s*.09,Y+s*.10,Math.max(1,s*.022),0,Math.PI*2);ctx.fill();}
+        else{ctx.fillStyle=indoor?'#c2c6c3':'#a18c70';ctx.beginPath();ctx.arc(X+s*.07,Y+s*.10,Math.max(1,s*.022),0,Math.PI*2);ctx.fill();}
       }
-    }else if(wet){ctx.fillStyle='rgba(52,83,83,.19)';ctx.fillRect(wx(ax),y-s,o.w*s,3*s+o.h*s);}
+    }else{
+      // Earth and stone banks retain the exact map texture underneath. Irregular seams
+      // give steps the appearance of individual rock faces instead of coloured rectangles.
+      if(wet){ctx.fillStyle='rgba(46,79,80,.22)';ctx.fillRect(wx(ax),y-s,o.w*s,3*s+o.h*s);}
+      if(o.t==='step'&&(map.art==='trial_cantera'||wet)){
+        const interval=.65;
+        for(let xx=ax+interval;xx<bx;xx+=interval){
+          const k=Math.round(xx*10),jitter=(hashN(k,terr.m.seed)-.5)*.24,X=wx(xx+jitter),Y=wy(top(xx+jitter)),B=wy(base(xx+jitter));
+          ctx.strokeStyle='rgba(32,34,32,.32)';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+s*.07,Y+(B-Y)*.48);ctx.lineTo(X-s*.09,B);ctx.stroke();
+          ctx.strokeStyle='rgba(226,228,209,.15)';ctx.lineWidth=Math.max(1,s*.012);ctx.beginPath();ctx.moveTo(X+2,Y+2);ctx.lineTo(X+s*.07+2,Y+(B-Y)*.48);ctx.stroke();
+        }
+      }
+    }
     ctx.restore();
     // Highlight the rideable edge; the lower soil texture remains visible on earth banks.
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=Math.max(1,s*(built?.058:.028));
@@ -201,25 +285,32 @@ function drawTrialSurfaceDetails(x0,x1){
   }
 }
 function drawTrialObject(d,im){
-  const s=cam.s,w=d.w*s,h=d.h*s,x=d.x0,mid=x+d.w/2,lift=d.lift||0,sink=d.sink||0;
-  const by=terr.base(mid)+lift-sink;
-  // Contact follows the bank underneath each individual obstacle, not a floating midpoint.
-  ctx.save();ctx.translate(wx(mid),wy(by));ctx.scale(1,.17);
-  const local=ctx.createRadialGradient(0,0,0,0,0,Math.max(1,w*.56));
-  local.addColorStop(0,'rgba(15,13,10,.3)');local.addColorStop(1,'rgba(15,13,10,0)');
-  ctx.fillStyle=local;ctx.fillRect(-w*.6,-w*.58,w*1.2,w*1.16);ctx.restore();
-  const fi=fit(im,w*DPR),iw=fi.width||fi.naturalWidth,ih=fi.height||fi.naturalHeight;
-  const n=Math.max(2,Math.min(18,Math.ceil(d.w/.12)));
-  ctx.save();
-  // Texture colors remain faithful to the original art; only the wet river gets a slight tone correction.
-  if(map.art==='trial_rio')ctx.filter='brightness(.93) saturate(.91)';
-  for(let i=0;i<n;i++){
-    const u=i/n,v=(i+1)/n,xx=x+u*d.w,xe=x+v*d.w,
-      ya=wy(terr.base(xx)+lift-sink+d.h),yb=wy(terr.base(xe)+lift-sink+d.h),dx=(v-u)*w;
-    ctx.save();ctx.translate(wx(xx),ya);ctx.transform(1,(yb-ya)/Math.max(.01,dx),0,1,0,0);
-    ctx.drawImage(fi,u*iw,0,(v-u)*iw,ih,0,0,dx+.35,h);ctx.restore();
-  }
-  ctx.restore();
+ const s=cam.s,w=d.w*s,x=d.x0,mid=x+d.w/2,lift=d.lift||0,sink=d.sink||0,o=d.o;
+ const support=x=>terr.base(x)+lift;
+ const by=support(mid);
+ // Narrow, soft contact shadow sitting on the actual support instead of floating.
+ ctx.save();ctx.translate(wx(mid),wy(by));ctx.scale(1,.12);
+ const g=ctx.createRadialGradient(0,0,0,0,0,Math.max(1,w*.53));
+ g.addColorStop(0,'rgba(17,14,9,.44)');g.addColorStop(1,'rgba(17,14,9,0)');
+ ctx.fillStyle=g;ctx.fillRect(-w*.54,-w*.53,w*1.08,w*1.06);ctx.restore();
+ const fi=fit(im,w*DPR),iw=fi.width||fi.naturalWidth,ih=fi.height||fi.naturalHeight;
+ const n=Math.max(8,Math.min(32,Math.ceil(d.w/.075)));
+ const tint={trial_cantera:'saturate(.89) brightness(.98)',trial_bosque:'saturate(.87) brightness(.95)',trial_rio:'brightness(.87) saturate(.78)',trial_desguace:'saturate(.88)',trial_estadio:'saturate(.94)'};
+ ctx.save();ctx.filter=tint[map.art]||'none';
+ // Clip at the ground/platform so the sunk feet of the sprite cannot cover the terrain.
+ ctx.beginPath();ctx.moveTo(wx(x)-1,0);ctx.lineTo(wx(x+d.w)+1,0);
+ for(let i=n;i>=0;i--){const xx=x+d.w*i/n;ctx.lineTo(wx(xx),wy(support(xx))+.65);}
+ ctx.closePath();ctx.clip();
+ for(let i=0;i<n;i++){
+   const u=i/n,v=(i+1)/n,xx=x+u*d.w,xe=x+v*d.w,dx=(v-u)*w;
+   const centre=(xx+xe)/2,p=o.T.p,fp=(i+.5)/n*(p.length-1),j=Math.floor(fp),ph=p[j]+((p[j+1]??p[j])-p[j])*(fp-j);
+   const artHeight=Math.max(.02,ph*d.h-sink),physical=Math.max(.015,trialImageHeight(o,centre)-lift);
+   const compress=Math.min(1,physical/artHeight),h=d.h*s*compress;
+   const ya=wy(support(xx)+(d.h-sink)*compress),yb=wy(support(xe)+(d.h-sink)*compress);
+   ctx.save();ctx.translate(wx(xx),ya);ctx.transform(1,(yb-ya)/Math.max(.01,dx),0,1,0,0);
+   ctx.drawImage(fi,u*iw,0,(v-u)*iw,ih,0,0,dx+.35,h);ctx.restore();
+ }
+ ctx.restore();
 }
 function driverPoseIndex(c){
   if(c.thumbnail)return 0;
@@ -241,7 +332,7 @@ function drawTrialBeam(d){
   g.addColorStop(0,'#2d3235');g.addColorStop(.45,'#9b9b91');g.addColorStop(.55,'#656b6d');g.addColorStop(1,'#272b2c');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(X-.44*s,wy(gy));ctx.lineTo(X-.10*s,Y+.10*s);ctx.lineTo(X+.10*s,Y+.10*s);ctx.lineTo(X+.44*s,wy(gy));ctx.closePath();ctx.fill();
   ctx.translate(X,Y);ctx.rotate(-theta);
-  const wood=img('map/trial_estadio/border'),depth=.20*s;
+  const wood=img('el/5'),depth=.20*s;
   const wg=ctx.createLinearGradient(0,0,0,depth);wg.addColorStop(0,'#b59a72');wg.addColorStop(.45,'#96724c');wg.addColorStop(1,'#503921');
   ctx.fillStyle=wg;ctx.fillRect(-L/2,0,L,depth);
   if(wood){const iw=wood.naturalWidth||wood.width,ih=wood.naturalHeight||wood.height;

@@ -2087,6 +2087,7 @@ const STRIP = { 1:['#6d4c41','#3e2723'], 2:['#e1f5fe','#81d4fa'], 3:['#f3d08a','
 // decorado delante del fondo: solo árboles y plantas en mapas de bosque o montaña; el resto, solo el fondo
 const SCENERY_OK = new Set(['patagonia/o1','kilimanjaro/o3','trial_bosque/o0','trial_bosque/o1','trial_bosque/o5','trial_cantera/o5','trial_rio/o2'].map(k => 'map/' + k));
 function drawScenery(x0, x1){
+  if(map.trial){drawTrialScenery(x0,x1);return;}
   const a = artOf(map), objs = MANIFEST.maps[a].objs.filter(o => !o.wide && SCENERY_OK.has(o.n)); if (!objs.length) return;
   const step = 15;
   for (let k = Math.floor(x0 / step) - 1; k < x1 / step + 1; k++) {
@@ -3454,7 +3455,7 @@ class TrialTerrain extends Terrain {
     super(m);
     this.step = 0.08; this.cps = []; this.deco = []; this.h = []; this.s = []; this.v = [];
     buildTrialCourse(this,m);
-    if(typeof IMG!=='undefined')preload([...new Set(this.deco.filter(d=>d.t==='tob').map(d=>d.n))]);
+    if(typeof IMG!=='undefined')preload(['el/5',...new Set(this.deco.filter(d=>d.t==='tob').map(d=>d.n))]);
     this.deco.push({ t:'finish', x:this.L });
   }
   stageAt(){ return 0; }
@@ -3472,13 +3473,12 @@ class TrialTerrain extends Terrain {
       const ed = Math.min(x - o.x0, o.x0 + o.w - x);
       if(o.t==='gap'){const u=x-o.x0,f=Math.min(1,u/.67,(o.w-u)/(o.exit||.67));y=b-o.h*f;yt=y;s=o.surf;continue;}
       if(o.t==='beam'){const u=x-o.x0,hy=trialBeamHeight(o,u);y=Math.max(y,b+hy);if(u<o.up||u>o.up+o.flat)yt=Math.max(yt,b+hy);s=o.surf;continue;}
-      if(o.surf!==undefined)s=o.surf;
-      if (o.t === 'step') { y = Math.max(y, b + Math.min(o.h, 0.04 + ed * this.sc)); yt = Math.max(yt, y); continue; }
-      if (o.t === 'slab') { const u = x - o.x0, hy = u < o.up ? o.h * u / o.up : u < o.up + o.flat ? o.h : o.h * (1 - (u - o.up - o.flat) / o.dn);
-        const sm = t => t * t * (3 - 2 * t), q = Math.max(0, Math.min(1, hy / o.h)); y = Math.max(y, b + o.h * (0.15 * sm(q) + 0.85 * q)); yt = Math.max(yt, y); continue; }
-      const u = (x - o.x0) / o.w, p = o.T.p, f = u * (p.length - 1), i = Math.floor(f), t = f - i;
-      const hp = (p[i] + ((p[i + 1] != null ? p[i + 1] : p[i]) - p[i]) * t) * o.h - o.sink + (o.lift || 0);
-      if (hp > 0.02) { y = Math.max(y, b + Math.min(hp, 0.03 + ed * (o.lift?9:5.5))); if (o.dirt) yt = Math.max(yt, y); }
+      if (o.t === 'step') { const top=b+Math.min(o.h,0.04+ed*this.sc);if(top>=y){y=top;s=o.surf;}yt=Math.max(yt,top);continue; }
+      if (o.t === 'slab') { const u=x-o.x0,hy=u<o.up?o.h*u/o.up:u<o.up+o.flat?o.h:o.h*(1-(u-o.up-o.flat)/o.dn);
+        const q=Math.max(0,Math.min(1,hy/o.h)),top=b+o.h*(.15*q*q*(3-2*q)+.85*q);
+        if(top>=y){y=top;s=o.surf;}yt=Math.max(yt,top);continue; }
+      const hp=trialImageHeight(o,x);
+      if(hp>0.02){const top=b+hp;if(top>=y){y=top;s=o.surf;}if(o.dirt)yt=Math.max(yt,top);}
     }
     this.h.push(y); this.s.push(s); this.v.push(Math.max(0, y - yt));
   }
