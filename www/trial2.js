@@ -80,7 +80,9 @@ function trialUpdatePose(dt,lean,auto,a){
   }
 }
 function buildTrialCourse(t,m){
-  const R=makeRng(m.seed),z=m.zone,scale=1+z*.12+Math.max(0,(m.seed%13)-5)*.012;
+  const R=makeRng(m.seed),z=m.zone;let scale=1+Math.min(z,7)*.12+Math.max(0,z-7)*.03+Math.max(0,(m.seed%13)-5)*.012,scaleM=0;
+  if(m.surf===S_MUD)scale*=.9;   // en barro los obstáculos un poco más bajos: agarra menos
+   // zonas 9 y 10: más largas y densas, no más altas
   t.L=0;t.obs=[];t.sc=2.2+z*.18;
   // Designed sequences: each teaches a new skill, with environment-specific art.
   const recipes=[
@@ -91,7 +93,9 @@ function buildTrialCourse(t,m){
     'climb gap roll steps double balance descent finish',
     'steps stack balance gap climb double descent finish',
     'double climb stack gap steps balance double descent finish',
-    'steps stack gap balance climb double stack descent gap finish'];
+    'steps stack gap balance climb double stack descent gap finish',
+    'steps double stack balance gap climb stack descent double gap finish',
+    'double stack gap steps balance climb double stack gap descent steps finish'];
   const palette=m.obs.filter(k=>!isBigRamp(k)&&TOB[k]);
   const mat=k=>/^nat|ram14|ram27/.test(k)?S_ROCK:/^ram25|gen4/.test(k)?S_WOOD:/^des|est|gen/.test(k)?S_DIRT:m.surf;
   const place=(x,h,width,lift=0)=>{
@@ -108,23 +112,25 @@ function buildTrialCourse(t,m){
   const sequence=recipes[z].split(' ');
   const style={t_cantera:0,t_bosque:1,t_desguace:2,t_rio:3,t_estadio:4}[m.id.replace(/_\d+$/,'')]||0;
   if(style&&sequence.length>4){const i=1+(style-1)%(sequence.length-3),j=i+1;[sequence[i],sequence[j]]=[sequence[j],sequence[i]];}
+  // zonas el doble de largas: el recorrido se repite con los obstáculos en otro orden antes de la meta
+  {const body=sequence.filter(k=>k!=='finish'),n=body.length,rot=body.map((_,i)=>body[(i+2+style)%n]);sequence.length=0;sequence.push(...body,...rot,'finish');}
   for(const kind of sequence){
     let w=0;
     if(kind==='roll')w=slab(x,1.3,1.2,1.6,.38*scale);
     if(kind==='block')w=place(x,.58*scale,2.6);
     if(kind==='climb')w=slab(x,1.6,1.8,1.8,.82*scale);
     if(kind==='step')w=step(x,2.6,.37*scale);
-    if(kind==='steps'){const n=3+(z>4?1:0),sw=1.05;for(let i=0;i<n;i++)step(x+i*sw,sw*(n-i)+1,.25*scale*(i+1));w=n*sw+1;}
+    if(kind==='steps'){const n=3+(z>4?1:0),sw=1.05;for(let i=0;i<n;i++)step(x+i*sw,sw*(n-i)+1,Math.min(.25*scale,.42)*(i+1));w=n*sw+1;}
     if(kind==='double'){const a=place(x,.52*scale,2.25),rest=z>=5?2.45:1.55;w=a+rest+place(x+a+rest,(z>=5?.57:.66)*scale,2.6);}
     if(kind==='balance'){
       if(z<3)w=slab(x,1.8,2.5,1.8,.65*scale,m.surf===S_MUD?S_ROCK:S_WOOD);
       else{const o={t:'beam',x0:x,w:5.8,up:1.15,flat:3.5,dn:1.15,h:.48*scale,surf:S_WOOD,angle:0,vel:0};t.obs.push(o);t.deco.push({t:'trialBeam',x0:x,x1:x+o.w,o});w=o.w;}
     }
     if(kind==='descent')w=slab(x,2.7,.8,1.35,.72*scale);
-    if(kind==='gap')w=hole(x,2.5+z*.23,.66+z*.09);
-    if(kind==='stack'){const a=slab(x,1.6,2.1,1.4,.58*scale);place(x+1.85,.45*scale,1.65,.58*scale);w=a;}
+    if(kind==='gap'){const zg=Math.min(z,m.surf===S_MUD?4.5:6);/* en barro cuesta más salir del hueco */w=hole(x,2.5+zg*.23,.66+zg*.09);}
+    if(kind==='stack'){const a=slab(x,1.6,2.1,1.4,.58*scale);place(x+1.85,Math.min(.45*scale,.62),1.65,.58*scale);w=a;}
     if(kind==='finish')w=slab(x,1.5,1.8,1.7,.42*scale);
-    x+=w+Math.max(3,5-z*.22)+R()*1.1;
+    x+=w+Math.max(kind==='gap'?4.2:3,5-z*.22)+R()*1.1;   // tras un hueco, sitio para aterrizar antes del siguiente obstáculo
   }
   t.L=Math.ceil(x+5);
 }

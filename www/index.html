@@ -367,7 +367,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:'Nu
 .tmap.locked{filter:grayscale(.8);opacity:.75}
 .tmHead{display:flex;justify-content:space-between;align-items:center}.tmHead b{font-family:'Lilita One',sans-serif;font-size:17px}.tmHead span{font-size:12px;font-weight:900;color:#ffd740}
 .tmap>small{display:block;font-size:11px;opacity:.85;margin:1px 0 6px}
-.tzs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.tzs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .posePreview{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}.posePreview>span{font-size:12px;opacity:.8}.posePreview>div{display:flex;gap:5px}.posePreview .btn{font-size:12px;min-height:32px;padding:4px 10px}
 .trialBikeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 10px}
 .trialBike{border:2px solid #53667c;border-radius:12px;background:#142338;color:white;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:3px;cursor:pointer;min-height:84px;font:inherit}
@@ -427,6 +427,7 @@ body.trialRun #trialBalanceHud{display:block}
 .tz .tzTime{display:block;color:#a8d1e4;font-size:9px;white-space:nowrap;margin-top:2px}
 .trialResume{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;padding:9px;border:1px solid #7bafbd55;border-radius:10px;background:#172b3959}.trialResume b{font-size:13px}.trialResume small{font-size:11px;color:#b9c9d7}
 body.trialRun #leanBox{bottom:calc(min(30vw,150px) + 22px + env(safe-area-inset-bottom));left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(23vw,120px) / 2 - min(12vw,62px) - 4px));gap:8px}
+body.trialRun #nitroBtn{width:min(14vw,72px)!important;height:min(14vw,72px)!important;right:calc(14px + env(safe-area-inset-right) + (min(23vw,120px) - min(14vw,72px)) / 2)}
 body.trialRun .lean{width:min(12vw,62px);height:min(12vw,62px);font-size:21px}body.trialRun .lean small{font-size:7.5px}
 body.trialRun.pedS #leanBox{left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(18vw,94px) / 2 - min(12vw,62px) - 4px))}body.trialRun.pedXS #leanBox{left:max(calc(6px + env(safe-area-inset-left)),calc(14px + env(safe-area-inset-left) + min(13vw,70px) / 2 - min(12vw,62px) - 4px));bottom:calc(min(17vw,86px) + 22px + env(safe-area-inset-bottom))}body.trialRun.pedS #leanBox{bottom:calc(min(23vw,114px) + 22px + env(safe-area-inset-bottom))}
 #trialModeNote{font-size:12px;color:#c5d7ed;margin:6px 0 10px}
@@ -536,7 +537,7 @@ body.trialRun.pedS #leanBox{left:max(calc(6px + env(safe-area-inset-left)),calc(
   <div class="titlePanel"><img class="tlogo" src="img/ui/logo.webp" alt="Gear Up! Garage Racing">
   <button id="titlePlay"><span id="titlePlayLabel">JUGAR</span><span aria-hidden="true">▶</span></button>
   <div class="titleModes"><button id="titleRace"><b>🏁 Carrera</b><small>Vehículos, taller y mapas</small></button><button id="titleTrial"><b>🏍 Trial</b><small>Equilibrio y técnica</small></button></div>
-  <div class="tsub">44 vehículos · 22 mapas · 40 zonas de Trial</div></div></div>
+  <div class="tsub">44 vehículos · 22 mapas · 50 zonas de Trial</div></div></div>
 <div id="menu" class="screen hidden"></div>
 <div id="overlay" class="overlay hidden"><div class="box" id="ovBox"></div></div>
 
@@ -3435,12 +3436,12 @@ const TOB_DIRT = new Set(['ram10', 'ram14', 'ram16', 'ram18', 'ram22']);   // la
 const isBigRamp = k => /^ram\d+$/.test(k) && !TOB_SMALL.has(k);          // rampas de verdad: tamaño real, para subir y saltar
 const TRIAL_MAPS = [
   { id:'t_cantera', name:'La Cantera', art:'trial_cantera', surf:S_ROCK, seed:301, need:0, obs:['nat0', 'nat1', 'nat4', 'nat6', 'gen3', 'gen5', 'des6', 'ram27', 'ram14', 'ram9', 'ram13', 'ram17', 'ram19', 'ram21'], steps:true, desc:'Roca seca y escalones de piedra. Para aprender.' },
-  { id:'t_bosque', name:'Bosque de rocas', art:'trial_bosque', surf:S_DIRT, seed:313, need:6, obs:['nat0', 'nat2', 'nat4', 'nat5', 'nat7', 'gen4', 'gen3', 'ram25', 'ram14', 'ram6', 'ram10', 'ram12', 'ram16', 'ram18', 'ram22'], steps:false, desc:'Tocones, raíces y piedras con musgo.' },
-  { id:'t_desguace', name:'El Desguace', art:'trial_desguace', surf:S_DIRT, seed:331, need:14, obs:['des0', 'des1', 'des2', 'des3', 'des4', 'des5', 'des6', 'des7', 'gen0', 'gen1', 'gen2', 'gen7', 'ram23', 'ram1', 'ram2', 'ram3', 'ram4', 'ram5', 'ram8', 'ram11', 'ram24'], steps:false, desc:'Coches aplastados, bidones y neumáticos.' },
-  { id:'t_rio', name:'El Río', art:'trial_rio', surf:S_MUD, seed:347, need:24, obs:['nat7', 'nat4', 'nat1', 'nat0', 'gen4', 'ram25', 'ram27', 'ram15', 'ram16', 'ram17', 'ram19', 'ram26', 'ram21'], steps:true, desc:'Piedras mojadas que resbalan. Frena con cabeza.' },
-  { id:'t_estadio', name:'Trial Indoor', art:'trial_estadio', surf:S_DIRT, seed:359, need:34, obs:['est0', 'est1', 'est2', 'est3', 'est4', 'est5', 'est6', 'est7', 'gen0', 'gen2', 'ram23', 'ram0', 'ram1', 'ram3', 'ram6', 'ram7', 'ram8', 'ram11', 'ram12', 'ram20', 'ram24'], steps:false, desc:'Cajas, bidones y plataformas en un estadio.' },
+  { id:'t_bosque', name:'Bosque de rocas', art:'trial_bosque', surf:S_DIRT, seed:313, need:8, obs:['nat0', 'nat2', 'nat4', 'nat5', 'nat7', 'gen4', 'gen3', 'ram25', 'ram14', 'ram6', 'ram10', 'ram12', 'ram16', 'ram18', 'ram22'], steps:false, desc:'Tocones, raíces y piedras con musgo.' },
+  { id:'t_desguace', name:'El Desguace', art:'trial_desguace', surf:S_DIRT, seed:331, need:18, obs:['des0', 'des1', 'des2', 'des3', 'des4', 'des5', 'des6', 'des7', 'gen0', 'gen1', 'gen2', 'gen7', 'ram23', 'ram1', 'ram2', 'ram3', 'ram4', 'ram5', 'ram8', 'ram11', 'ram24'], steps:false, desc:'Coches aplastados, bidones y neumáticos.' },
+  { id:'t_rio', name:'El Río', art:'trial_rio', surf:S_MUD, seed:347, need:30, obs:['nat7', 'nat4', 'nat1', 'nat0', 'gen4', 'ram25', 'ram27', 'ram15', 'ram16', 'ram17', 'ram19', 'ram26', 'ram21'], steps:true, desc:'Piedras mojadas que resbalan. Frena con cabeza.' },
+  { id:'t_estadio', name:'Trial Indoor', art:'trial_estadio', surf:S_DIRT, seed:359, need:42, obs:['est0', 'est1', 'est2', 'est3', 'est4', 'est5', 'est6', 'est7', 'gen0', 'gen2', 'ram23', 'ram0', 'ram1', 'ram3', 'ram6', 'ram7', 'ram8', 'ram11', 'ram12', 'ram20', 'ram24'], steps:false, desc:'Cajas, bidones y plataformas en un estadio.' },
 ];
-const TRIAL_ZONES = 8;
+const TRIAL_ZONES = 10;
 const trialStars = id => save.trial[id] || [];
 const trialTotal = () => Object.values(save.trial).reduce((a, z) => a + z.reduce((b, s) => b + (s || 0), 0), 0);
 const trainingTotal=()=>Object.entries(save.trialResults||{}).filter(([k])=>k.endsWith(':assist')).reduce((n,[k,v])=>n+(v.stars||0),0);
@@ -3494,7 +3495,7 @@ function trialBikeId(){
 function trialProgressPanel(){
  const mode=trialMode(),records=Object.entries(save.trialResults||{}).filter(([k,v])=>k.endsWith(':'+mode)&&v.stars>0).map(([k,v])=>v);
  const n=records.length,perfect=records.filter(r=>r.stars===3).length,stars=records.reduce((a,r)=>a+r.stars,0);
- return `<div class="mast"><div class="mastH">🏆 Progreso · ${TRIAL_LABEL[mode]}</div><div class="mastG"><span>Zonas superadas</span><em>${n} / 40</em></div><div class="mastG"><span>Zonas perfectas</span><em>${perfect} / 40</em></div><div class="mastG"><span>Estrellas conseguidas</span><em>${stars} / 120</em></div></div>`;
+ return `<div class="mast"><div class="mastH">🏆 Progreso · ${TRIAL_LABEL[mode]}</div><div class="mastG"><span>Zonas superadas</span><em>${n} / ${TRIAL_MAPS.length*TRIAL_ZONES}</em></div><div class="mastG"><span>Zonas perfectas</span><em>${perfect} / ${TRIAL_MAPS.length*TRIAL_ZONES}</em></div><div class="mastG"><span>Estrellas conseguidas</span><em>${stars} / ${TRIAL_MAPS.length*TRIAL_ZONES*3}</em></div></div>`;
 }
 function trialRecommended(mode=trialMode()){
  const loan=!TRIAL_WEB_PLAYTEST&&!save.ownedV.includes(trialBikeId())&&!save.test;
@@ -3558,7 +3559,7 @@ function trialFault(){
 function trialEnd(ok){
   if (trialCtx.done) return; trialCtx.done = true; state = 'over'; engineSound(false, 0, 0);
   const tm = TRIAL_MAPS[trialCtx.mi], z = trialCtx.z, f = trialCtx.faults;
-  const stars = !ok ? 0 : f === 0 ? 3 : f <= 2 ? 2 : f <= 5 ? 1 : 0;
+  const stars = !ok ? 0 : f === 0 ? 3 : f <= 3 ? 2 : f <= 7 ? 1 : 0;   // zonas largas: algo más de margen
   const arr = save.trial[tm.id] = trialStars(tm.id).slice(); const prev = arr[z] || 0;
   const ranked=trialCtx.mode!=='assist';
   let starReward = 0;
@@ -3689,7 +3690,7 @@ update = function(dt){
   setT('trialCoach',intro||!generic?hint:'');
   if(run.reason||car.crashed)trialEnd(false);
   else if(car.x>=terr.L)trialEnd(true);
-  else if(run.t>180){trialCtx.timedOut=true;trialEnd(false);}
+  else if(run.t>360){trialCtx.timedOut=true;trialEnd(false);}
 };
 const _openMenuT = openMenu;
 openMenu = function(){ trialCtx = null; document.body.classList.remove('trialRun','hudLite'); document.getElementById('leanBox').classList.add('hidden'); _openMenuT(); };
@@ -3726,7 +3727,7 @@ function trialBody(){
   const bikes = '<div class="secT">1. Elige tu moto de trial</div><div class="trialBikeGrid">'+trialAvailableBikes().map(id=>{
     const v=VEHICLES[vIdx(id)], selected=id===bike, available=TRIAL_WEB_PLAYTEST||save.test||save.ownedV.includes(id);
     return `<button class="trialBike ${selected?'chosen':''}" data-tbike="${id}" aria-pressed="${selected}"><img src="img/veh/${id}.webp" alt=""><b>${v.name}</b><small>${selected?'✔ Seleccionada':available?'Elegir':'Probar / comprar'}</small></button>`;
-  }).join('')+'</div><p class="calNote">'+(TRIAL_WEB_PLAYTEST?'Prueba web: las tres motos y las 40 zonas están disponibles sin comprar.':loan?'Moto prestada: prueba la primera zona gratis. Compra esta moto para jugar las demás.':'Moto de trial lista para competir.')+'</p>';
+  }).join('')+'</div><p class="calNote">'+(TRIAL_WEB_PLAYTEST?'Prueba web: las tres motos y las 50 zonas están disponibles sin comprar.':loan?'Moto prestada: prueba la primera zona gratis. Compra esta moto para jugar las demás.':'Moto de trial lista para competir.')+'</p>';
   const mode=trialMode();save.trialResults=save.trialResults||{};const next=trialRecommended(mode);
   const maps = TRIAL_MAPS.map((tm, mi) => {
     const open = trialUnlocked(tm), S=Array.from({length:TRIAL_ZONES},(_,z)=>save.trialResults[trialRecordKey(mi,z,mode)]?.stars||0), tot=S.reduce((a,b)=>a+b,0);
@@ -3738,7 +3739,7 @@ function trialBody(){
   const modes=[['assist','Asistido','Escuela: equilibrio y salto automáticos · sin premios'],['normal','Normal','Peso e impulso manuales · sin autoequilibrio'],['expert','Experto','Peso manual · máxima exigencia']].map(([id,name,desc])=>chip(name,desc,id===mode?'eq':'','data-tmode="'+id+'"',null).replace(/<i class="badge [^"]+">.*?<\/i>/,id===mode?'<i class="badge eqB">✔</i>':'' )).join('');
   const modeStars=Object.entries(save.trialResults).filter(([k])=>k.endsWith(':'+mode)).reduce((n,[k,v])=>n+(v.stars||0),0);
   const nextName=TRIAL_MAPS[next.mi].name;
-  return '<div class="sec"><div class="secT">🏍️ Modo Trial <small>· '+modeStars+' / 120 ★ · '+TRIAL_LABEL[mode]+'</small></div>'+bikes+'<div class="secT">2. Dificultad</div><div class="chips">'+modes+'</div><p id="trialModeNote">Mantén el indicador en verde. Pisa el gas a toques y desplaza el peso; solo Asistido equilibra la moto por ti.</p><div class="trialResume"><div><b>'+nextName+' · Zona '+(next.z+1)+'</b><br><small>'+(next.stars?'Mejora tu récord':'Próxima zona pendiente')+'</small></div><button class="btn green" data-tz="'+next.mi+':'+next.z+'">Jugar</button></div><div class="secT">3. Elige una zona para jugar</div></div>'+maps;
+  return '<div class="sec"><div class="secT">🏍️ Modo Trial <small>· '+modeStars+' / '+(TRIAL_MAPS.length*TRIAL_ZONES*3)+' ★ · '+TRIAL_LABEL[mode]+'</small></div>'+bikes+'<div class="secT">2. Dificultad</div><div class="chips">'+modes+'</div><p id="trialModeNote">Mantén el indicador en verde. Pisa el gas a toques y desplaza el peso; solo Asistido equilibra la moto por ti.</p><div class="trialResume"><div><b>'+nextName+' · Zona '+(next.z+1)+'</b><br><small>'+(next.stars?'Mejora tu récord':'Próxima zona pendiente')+'</small></div><button class="btn green" data-tz="'+next.mi+':'+next.z+'">Jugar</button></div><div class="secT">3. Elige una zona para jugar</div></div>'+maps;
 
 }
 function bindTrial(m){
